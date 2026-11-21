@@ -45,6 +45,8 @@ local:
       tags: [security-engineer]
     - name: linux-supply-chain-safety
       tags: [security-engineer]
+    # Docker Compose v2 stack hygiene distilled from the tecmint guide.
+    - name: docker-compose-stack-hygiene
 
   agents:
     - name: gitlab-repo-management
