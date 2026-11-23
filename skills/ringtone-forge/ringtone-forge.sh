@@ -3,6 +3,8 @@
 # notification or alarm. Companion to SKILL.md in this directory.
 #
 #   ringtone-forge.sh search "<query>" [count]
+#   ringtone-forge.sh audition --source FILE|--url URL [--at "t1,t2"] [options]
+#   ringtone-forge.sh accept FILE [--kind KIND] [--name NAME]
 #   ringtone-forge.sh make --url URL|--query "…"|--source FILE [options]
 #   ringtone-forge.sh verify FILE
 #   ringtone-forge.sh preview FILE
@@ -17,6 +19,13 @@ RINGTONES_DIR=${RINGTONES_DIR:-$HOME/Media/Ringtones}
 NOTIFICATIONS_DIR=${NOTIFICATIONS_DIR:-$HOME/Media/Notifications}
 TARGET_PEAK=-3.0
 
+WORKDIRS=()
+cleanup() {
+  local d
+  for d in "${WORKDIRS[@]}"; do rm -rf "$d"; done
+}
+trap cleanup EXIT
+
 die() { printf '%s: error: %s\n' "$PROG" "$*" >&2; exit 1; }
 warn() { printf '%s: warning: %s\n' "$PROG" "$*" >&2; }
 need() { command -v "$1" >/dev/null 2>&1 || die "missing dependency: $1"; }
@@ -25,9 +34,26 @@ usage() {
   cat <<'EOF'
 Usage:
   ringtone-forge.sh search "<query>" [count]     List YouTube candidates.
+  ringtone-forge.sh audition [options]           Render several samples into a
+                                                 staging dir and optionally play
+                                                 them; nothing lands in ~/Media.
+  ringtone-forge.sh accept FILE [options]        Move an accepted sample into
+                                                 ~/Media/Ringtones|Notifications.
   ringtone-forge.sh make [options]               Download/cut/normalize/export.
   ringtone-forge.sh verify FILE                  Probe duration/codec/loudness.
   ringtone-forge.sh preview FILE                 Play through ffplay/pw-play.
+
+audition options:
+  --at "t1,t2,…"        Absolute start times for each sample.
+  --offsets "d1,d2,…"   Offsets from --start (default 0,1.5,3).
+  --play                Play every rendered sample in sequence.
+  --out DIR             Staging directory (default /tmp/ringtone-auditions/<name>).
+  All make options (--source, --url, --duration, --kind, --format, …) apply.
+
+accept options:
+  --kind KIND           ringtone | notification | alarm (default notification).
+  --name NAME           Final basename (default: the sample's basename).
+  --force               Replace an existing file in the destination.
 
 make options:
   --url URL             YouTube (or yt-dlp-supported) URL.
@@ -45,6 +71,10 @@ make options:
   --loop-safe           Use 50 ms de-click edges instead of long fades.
   --lufs N              Loudness target for ringtone/alarm (default by kind).
   --channels mono|stereo  Output channels (default mono).
+  --highpass HZ         Keep content above HZ (isolate sparkle/shimmer).
+  --lowpass HZ          Keep content below HZ.
+  --treble DB           High-shelf boost at 8 kHz (e.g. 4).
+  --vocal-cut           Stereo center-cancel to reduce centered dialogue.
   --no-normalize        Skip loudness/peak normalization.
   --force               Overwrite an existing output file.
   --dry-run             Print the ffmpeg command without running it.
@@ -111,9 +141,8 @@ verify_file() {
   fi
 }
 
-cmd_preview() {
+play_file() {
   local file=$1
-  [[ -f $file ]] || die "no such file: $file"
   if command -v ffplay >/dev/null 2>&1; then
     ffplay -nodisp -autoexit -loglevel error "$file" || warn "ffplay could not open an audio device"
   elif command -v pw-play >/dev/null 2>&1; then
@@ -125,10 +154,17 @@ cmd_preview() {
   fi
 }
 
+cmd_preview() {
+  local file=${1:-}
+  [[ -f $file ]] || die "no such file: $file"
+  play_file "$file"
+}
+
 cmd_make() {
   local url="" query="" pick=1 source="" start="0" duration="" kind="ringtone"
   local name="" format="ogg" out="" fade_in="" fade_out="" loop_safe=0 lufs=""
   local channels="mono" dry=0 force=0 normalize=1
+  local highpass="" lowpass="" treble="" vocal_cut=0
 
   while (($#)); do
     case $1 in
@@ -147,6 +183,10 @@ cmd_make() {
       --loop-safe) loop_safe=1; shift ;;
       --lufs) lufs=$2; shift 2 ;;
       --channels) channels=$2; shift 2 ;;
+      --highpass) highpass=$2; shift 2 ;;
+      --lowpass) lowpass=$2; shift 2 ;;
+      --treble) treble=$2; shift 2 ;;
+      --vocal-cut) vocal_cut=1; shift ;;
       --no-normalize) normalize=0; shift ;;
       --force) force=1; shift ;;
       --dry-run) dry=1; shift ;;
@@ -182,8 +222,6 @@ cmd_make() {
   need ffprobe
 
   local tmp="" src="$source" title=""
-  cleanup() { [[ -n ${WORKDIR:-} ]] && rm -rf "$WORKDIR"; }
-  trap cleanup EXIT
 
   if [[ -z $src ]]; then
     need yt-dlp
@@ -195,7 +233,7 @@ cmd_make() {
     fi
 
     tmp=$(mktemp -d "${TMPDIR:-/tmp}/ringtone-forge.XXXXXX")
-    WORKDIR=$tmp
+    WORKDIRS+=("$tmp")
     printf 'source: %s\n' "$url" >&2
     yt-dlp -f "bestaudio/best" --no-playlist --no-warnings \
       -o "$tmp/source.%(ext)s" "$url" >&2
@@ -226,6 +264,14 @@ cmd_make() {
   fade_out_at=$(awk -v d="$duration" -v f="$fade_out" 'BEGIN{printf "%.3f", d - f}')
 
   local filters="aresample=48000"
+  if ((vocal_cut)); then
+    [[ $(ffprobe -v error -show_entries stream=channels -of default=nw=1:nk=1 "$src" | head -n1) == 2 ]] ||
+      die "--vocal-cut needs a stereo source"
+    filters="pan=stereo|c0=0.5*c0-0.5*c1|c1=0.5*c1-0.5*c0,aresample=48000"
+  fi
+  [[ -n $highpass ]] && filters+=",highpass=f=${highpass}"
+  [[ -n $lowpass ]] && filters+=",lowpass=f=${lowpass}"
+  [[ -n $treble ]] && filters+=",treble=g=${treble}:f=8000"
   if ((normalize)); then
     if [[ $kind == notification ]]; then
       local maxv gain
@@ -285,8 +331,138 @@ cmd_make() {
   printf 'ready: %s\n' "$output"
 }
 
+
+cmd_audition() {
+  local at="" offsets="" play=0 base="0" name="sample" outdir=""
+  local src="" url="" query="" pick=1
+  local -a pass=()
+
+  while (($#)); do
+    case $1 in
+      --at) at=$2; shift 2 ;;
+      --offsets) offsets=$2; shift 2 ;;
+      --play) play=1; shift ;;
+      --source) src=$2; shift 2 ;;
+      --url) url=$2; shift 2 ;;
+      --query) query=$2; shift 2 ;;
+      --pick) pick=$2; shift 2 ;;
+      --start) base=$2; pass+=("$1" "$2"); shift 2 ;;
+      --name) name=$2; pass+=("$1" "$2"); shift 2 ;;
+      --out) outdir=$2; shift 2 ;;
+      --duration|--kind|--format|--fade-in|--fade-out|--lufs|--channels|--highpass|--lowpass|--treble)
+        pass+=("$1" "$2"); shift 2 ;;
+      --force|--no-normalize|--loop-safe|--dry-run) pass+=("$1"); shift ;;
+      -h|--help) usage; exit 0 ;;
+      *) die "unknown audition option: $1 (try --help)" ;;
+    esac
+  done
+
+  if [[ -z $src ]]; then
+    need yt-dlp
+    if [[ -z $url ]]; then
+      [[ -n $query ]] || die "audition needs --source, --url or --query"
+      url=$(yt-dlp --flat-playlist --no-warnings --ignore-errors \
+        --print "%(webpage_url)s" "ytsearch${pick}:${query}" | tail -n1)
+      [[ -n $url ]] || die "no YouTube result for: $query"
+    fi
+    local dl
+    dl=$(mktemp -d "${TMPDIR:-/tmp}/ringtone-audition-src.XXXXXX")
+    WORKDIRS+=("$dl")
+    printf 'source: %s\n' "$url" >&2
+    yt-dlp -f "bestaudio/best" --no-playlist --no-warnings \
+      -o "$dl/source.%(ext)s" "$url" >&2
+    src=$(find "$dl" -maxdepth 1 -type f -name 'source.*' ! -name '*.part' | head -n1)
+    [[ -n $src && -f $src ]] || die "download produced no audio file"
+  fi
+  pass+=("--source" "$src")
+
+  local base_s
+  base_s=$(to_seconds "$base")
+
+  local -a starts=()
+  local -a parts=()
+  if [[ -n $at ]]; then
+    IFS=',' read -r -a parts <<< "$at"
+    local t
+    for t in "${parts[@]}"; do starts+=("$(to_seconds "$t")"); done
+  else
+    [[ -n $offsets ]] || offsets="0,1.5,3"
+    IFS=',' read -r -a parts <<< "$offsets"
+    local o
+    for o in "${parts[@]}"; do
+      starts+=("$(awk -v b="$base_s" -v o="$o" 'BEGIN{printf "%.3f", b + o}')")
+    done
+  fi
+  ((${#starts[@]})) || die "no sample offsets given"
+
+  [[ -n $outdir ]] || outdir="${TMPDIR:-/tmp}/ringtone-auditions/$(slugify "$name")-$(date +%Y%m%d-%H%M%S)"
+  mkdir -p "$outdir"
+
+  local s label i=0
+  for s in "${starts[@]}"; do
+    i=$((i + 1))
+    label=$(printf '%02d' "$i")
+    printf 'sample %s at %ss\n' "$label" "$s" >&2
+    cmd_make "${pass[@]}" --start "$s" --name "${name}-${label}" --out "$outdir" --force
+  done
+
+  printf '\nsamples in %s:\n' "$outdir"
+  local f
+  for f in "$outdir"/*; do
+    [[ -f $f ]] && printf '  %s\n' "$f"
+  done
+
+  if ((play)); then
+    for f in "$outdir"/*; do
+      [[ -f $f ]] || continue
+      printf '\n== %s ==\n' "$(basename "$f")"
+      play_file "$f"
+    done
+  fi
+}
+
+cmd_accept() {
+  local file=${1:-} kind="notification" name="" force=0
+  shift || true
+  while (($#)); do
+    case $1 in
+      --kind) kind=$2; shift 2 ;;
+      --name) name=$2; shift 2 ;;
+      --force) force=1; shift ;;
+      -h|--help) usage; exit 0 ;;
+      *) die "unknown accept option: $1 (try --help)" ;;
+    esac
+  done
+
+  [[ -f $file ]] || die "no such sample: ${file:-<empty>}"
+  local dest
+  case $kind in
+    ringtone|alarm) dest=$RINGTONES_DIR ;;
+    notification) dest=$NOTIFICATIONS_DIR ;;
+    *) die "unknown kind: $kind (ringtone, notification or alarm)" ;;
+  esac
+
+  local ext base out
+  ext=${file##*.}
+  [[ $ext =~ ^(ogg|mp3|m4a|wav|flac)$ ]] || die "unsupported sample extension: $ext"
+  base=$(slugify "${name:-$(basename "${file%.*}")}")
+  out="$dest/${base}.${ext}"
+
+  if [[ -e $out && $force -eq 0 ]]; then
+    die "refusing to overwrite ${out}; pass --force to replace it"
+  fi
+
+  verify_file "$file"
+  mkdir -p "$dest"
+  mv -f -- "$file" "$out"
+  rmdir -- "$(dirname "$file")" 2>/dev/null || true
+  printf 'accepted: %s\n' "$out"
+}
+
 case ${1:-} in
   search) shift; cmd_search "$@" ;;
+  audition) shift; cmd_audition "$@" ;;
+  accept) shift; cmd_accept "$@" ;;
   make) shift; cmd_make "$@" ;;
   verify) shift; verify_file "${1:-}" ;;
   preview) shift; cmd_preview "${1:-}" ;;
