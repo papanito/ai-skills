@@ -158,6 +158,17 @@ doorbell), locate the moment before cutting:
    better when one exists, or use `--highpass`, `--vocal-cut` and `--treble` to
    thin the voice while keeping the sparkle.
 
+For a spoken quote, do not guess the line from the title. Fetch the auto-captions
+and read the timestamps:
+
+```bash
+yt-dlp --skip-download --write-auto-subs --sub-langs "de.*" --sub-format vtt \
+  -o "/tmp/quote.%(ext)s" "https://www.youtube.com/watch?v=…"
+grep -n -i "elfen\|zauberpaten\|wunsch" /tmp/quote.de.vtt
+```
+
+The cue ranges then give exact start points for 2–3 s quote samples.
+
 ### 5. Accept only the chosen sample(s)
 
 ```bash
