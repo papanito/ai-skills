@@ -131,6 +131,19 @@ When the moment is unknown, make three 10-second probes and have the user pick:
   --kind ringtone --name probe-a --out /tmp/ringtone-probes
 ```
 
+For a sound effect buried in a scene (a sparkle, a poof, a doorbell), locate the
+moment before cutting:
+
+1. Build a one-frame-per-second contact sheet and look at it:
+   `ffmpeg -i scene.mp4 -vf "fps=1,scale=320:-1,tile=5x6" -frames:v 1 contact.png`.
+   Tile order is row-major, so tile *n* is second *n*.
+2. Rank transient/shimmer energy around each visible event, e.g.
+   `highpass=f=6000,astats=metadata=1:reset=1` printed through
+   `ametadata=print:file=-`; high-frequency peaks mark wand waves and sparkles.
+3. Cut 3-second probes around the top two or three candidates and let the user
+   choose. Scene audio usually contains dialogue — a clean SFX-only source is
+   better when one exists.
+
 ### 5. Verify before handing over
 
 `make` already prints the verification block; re-run it explicitly after a manual
