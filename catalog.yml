@@ -21,6 +21,9 @@ local:
     - name: git-worktree-management
     - name: github-ghec
     - name: gnome-shell-extension-local-dev
+    # Media: turn a described sound (or a YouTube clip) into a ringtone,
+    # notification or alarm with yt-dlp + ffmpeg.
+    - name: ringtone-forge
     - name: systemd-networkd-tuning
     - name: linux-oom-killer-protection
     # Linux security playbooks distilled from linuxsecurity.com HOWTOs.
