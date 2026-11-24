@@ -130,6 +130,14 @@ resources:
       - using-superpowers
       - diagnosing-superpowers
       - writing-skills
+  # MIT, single 6 MB skill: 52 diagram types rendered as self-contained
+  # HTML/SVG with an editorial design system, plus drawio/Mermaid/Excalidraw/
+  # PlantUML import and its own verify scripts.
+  - name: diagram-design
+    source: https://github.com/cathrynlavery/diagram-design.git
+    enabled: true
+    npx-package: "cathrynlavery/diagram-design"
+    skills: [diagram-design]
   - name: awesome-copilot
     source: https://codeberg.org/codebergmember123/awesome-copilot.git
     enabled: false
