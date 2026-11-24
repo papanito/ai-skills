@@ -108,8 +108,28 @@ resources:
       - productivity/grilling
   - name: superpowers
     source: https://github.com/obra/superpowers.git
-    enabled: false
+    enabled: true
     npx-package: "obra/superpowers"
+    # The whole bundle is wanted, so every skill is named explicitly: an
+    # explicit list keeps the install on acman's pool + symlink path (tracked
+    # in the lockfile, removable) instead of the npx CLI's --all, which would
+    # write into every detected harness untracked.
+    skills:
+      - brainstorming
+      - systematic-debugging
+      - dispatching-parallel-agents
+      - writing-plans
+      - test-driven-development
+      - verification-before-completion
+      - executing-plans
+      - subagent-driven-development
+      - using-git-worktrees
+      - requesting-code-review
+      - receiving-code-review
+      - finishing-a-development-branch
+      - using-superpowers
+      - diagnosing-superpowers
+      - writing-skills
   - name: awesome-copilot
     source: https://codeberg.org/codebergmember123/awesome-copilot.git
     enabled: false
