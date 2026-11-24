@@ -1,6 +1,6 @@
 ---
 name: linux-log-ir
-description: Plan Linux logging and run the first hour of incident response — persistent and off-host journals, retention, clock checks, evidence preservation, and cross-source timeline correlation. Use when investigating a suspected compromise, responding to a live server, or designing logging that can answer who/what/when after a reboot.
+description: "Plan Linux logging and the first hour of incident response: persistent and off-host journals, retention, clock checks, evidence preservation, timelines. Use for suspected compromise or a live server."
 ---
 
 # Linux Logging and Incident Response

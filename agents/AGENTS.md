@@ -47,6 +47,15 @@ Where `main` is writable depends on the forge group, not on the size of the chan
 - **Parenthesised scopes are always an error.** The shared commitlint preset (`papanito/git-hooks`) parses the header as `type[scope]: subject`; `type(scope): subject` fails the `commit-msg` hook. Do not "fix" that by dropping the hook — fix the message.
 - **No scope is fine; the wrong bracket is not.** Follow the project's `.commitlintrc*` for whether a scope is mandatory (`feat`/`fix` often are). If a scope is present, it is `[...]`.
 
+# Commits (non-negotiable)
+
+- **Always commit finished work.** A task is not done while its changes sit only in the working tree: stage and commit them before reporting back. Leave changes uncommitted only when the user asks to review them first.
+- **One concern per commit.** Split unrelated changes into separate commits.
+
+# Verification (non-negotiable)
+
+- **Tests, lint and validation must pass.** Fix the findings before committing or reporting the task done. Pre-existing findings get their own commit; never call a failure pre-existing and finish anyway.
+
 # Routing contract
 
 1. **Route first.** Match by skill `description`. No skill fits? Answer as generalist.
@@ -64,3 +73,14 @@ Where `main` is writable depends on the forge group, not on the size of the chan
 - **GitLab CI runners:** Linux jobs always run on the homelab runner (`tags: [homelab]`); never leave them untagged or send them to `saas-linux-*`. Windows/macOS-only jobs keep their hosted platform tag. See `standards/gitlab.md` (CI Pipeline).
 - **Design templates (mandatory):** Always use the templates in `~/Projects/wyssmann.com/documents/design/templates` as the basis when starting, building, or restructuring frontend applications (e.g. `app-template` for web applications). Never invent a bespoke layout, styling scheme, or ad-hoc architecture from scratch — adopt the template's structure, shared shell components (`AppHeader`, `PrimaryNavBar`, `ViewBar`, `AppFooter`), Tailwind 4 `@theme` palette, typography rules, and EventCompass styleguide.
 - **Cross-repo spec work (shared design-system package):** Specs, plans and tasks for behaviour that lives in the shared `@wyssmann/design-system` package are written in the consuming repo's `.specify/` (e.g. `eventgenie`), but the implementation happens in `~/Projects/wyssmann.com/design-system` per that repo's `AGENTS.md` — including its own tests, which own the behaviour. The app consumes a package *release* (tag-driven CHANGELOG, GitLab group npm registry). **The dependency bump is pipeline-only:** the range in `package.json` is edited locally as a text change (no credential), while registry resolution (`npm install` with the group `NPM_TOKEN`) runs inside the repo's manual `lockfile` CI job; its `package-lock.json` artifact is downloaded and committed. Never run a registry install or resolve a lockfile on a workstation. When a cite in an issue/spec predates an element's move into the package, verify the current source there first.
+
+<!-- CODEGRAPH_START -->
+## CodeGraph
+
+In repositories indexed by CodeGraph (a `.codegraph/` directory exists at the repo root), reach for it BEFORE grep/find or reading files when you need to understand or locate code:
+
+- **MCP tool** (when available): `codegraph_explore` answers most code questions in one call — the relevant symbols' verbatim source plus the call paths between them, including dynamic-dispatch hops grep can't follow. Name a file or symbol in the query to read its current line-numbered source. If it's listed but deferred, load it by name via tool search.
+- **Shell** (always works): `codegraph explore "<symbol names or question>"` prints the same output.
+
+If there is no `.codegraph/` directory, skip CodeGraph entirely — indexing is the user's decision.
+<!-- CODEGRAPH_END -->

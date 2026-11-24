@@ -1,6 +1,6 @@
 ---
 name: linux-persistence-detection
-description: Find and investigate Linux persistence established through systemd units/timers, cron, at jobs, shell profiles, and file-integrity drift — capturing evidence before deleting anything. Use when a process keeps returning after being killed, an unknown service or timer exists, or startup paths and configuration files changed unexpectedly.
+description: "Find Linux persistence: systemd units and timers, cron, at jobs, shell profiles, file-integrity drift. Capture evidence before deleting. Use when a process returns after a kill or startup changed."
 ---
 
 # Linux Persistence Detection

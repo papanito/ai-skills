@@ -1,6 +1,6 @@
 ---
 name: linux-attack-surface-reduction
-description: Shrink a Linux host's attack surface by auditing listening sockets, running and enabled services, and installed packages, then removing or sandboxing what is not needed. Use when hardening a new server, investigating an unexpected open port, or trimming a bloated production image.
+description: "Shrink a Linux host's attack surface: audit listening sockets, running and enabled services, installed packages, then remove or sandbox what is unused. Use when hardening a server."
 ---
 
 # Linux Attack Surface Reduction

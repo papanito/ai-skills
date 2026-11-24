@@ -1,6 +1,6 @@
 ---
 name: linux-supply-chain-safety
-description: Reduce software supply-chain risk on Linux — verify Git clients and clone without recursive submodules, inspect submodule sources, check signatures and checksums, avoid curl-pipe-shell installs, and treat environment variables as an injection boundary. Use when cloning untrusted repositories, adding dependencies or CI actions, installing downloaded binaries, or reviewing how code and secrets enter a host.
+description: "Reduce Linux supply-chain risk: verify Git clients, clone without recursive submodules, inspect submodules, check signatures and checksums, avoid curl-pipe-shell, treat env vars as injection points."
 ---
 
 # Linux Supply-Chain Safety

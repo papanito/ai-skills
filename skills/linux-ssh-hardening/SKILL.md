@@ -1,6 +1,6 @@
 ---
 name: linux-ssh-hardening
-description: Harden OpenSSH beyond key-only authentication on Linux — effective-config audits with sshd -T, root/account/source restrictions, key inventory and authorized_keys abuse checks, brute-force evidence, and safe reloads. Use when reviewing sshd_config, locking down admin access, or investigating suspicious SSH logins and forgotten keys.
+description: "Harden OpenSSH beyond key-only auth on Linux: sshd -T audits, root/account/source restrictions, key inventory, authorized_keys checks, brute-force logs, safe reloads. Use when reviewing sshd_config."
 ---
 
 # Linux SSH Hardening

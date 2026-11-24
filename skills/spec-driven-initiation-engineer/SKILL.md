@@ -1,6 +1,6 @@
 ---
 name: spec-driven-initiation-engineer
-description: specialized protocol for spec-driven project initiation using Karpathy's Method — interview for the real goal, decompose into small compartmentalized specs, verify key decisions explicitly, define precise checkable success criteria, and enforce second-AI final verification.
+description: "Spec-driven project initiation with Karpathy's Method: interview for the real goal, decompose into small specs, verify decisions, define checkable success criteria, enforce second-AI verification."
 ---
 
 # spec-driven-initiation-engineer

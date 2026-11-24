@@ -1,6 +1,6 @@
 ---
 name: linux-firewall-baseline
-description: Establish and audit a Linux host firewall baseline with UFW, firewalld, or nftables — default-deny inbound, explicit service allows, egress review, and first-match troubleshooting. Use when exposing a new host, reviewing open ports, investigating unexpected outbound traffic, or debugging rules that appear present but do not apply.
+description: "Establish and audit a Linux firewall with UFW, firewalld or nftables: default-deny inbound, explicit allows, egress review, first-match debugging. Use when exposing a host or tracing open ports."
 ---
 
 # Linux Firewall Baseline

@@ -1,6 +1,6 @@
 ---
 name: linux-oom-killer-protection
-description: Diagnose and prevent Linux out-of-memory kills — read oom_score and memory.events, protect sshd and critical services with OOMScoreAdjust/MemoryMin, cap workloads with MemoryHigh/MemoryMax, and tune systemd-oomd PSI policies, zram/swap, and overcommit. Use when services die with "Killed process", the host freezes under memory pressure, or a workload must fail without taking the box down.
+description: "Diagnose and prevent Linux OOM kills: read oom_score and memory.events, protect sshd with OOMScoreAdjust/MemoryMin, cap workloads with MemoryHigh/Max, tune systemd-oomd, swap and overcommit."
 ---
 
 # Linux OOM Killer Protection

@@ -1,6 +1,6 @@
 ---
 name: linux-webserver-exposure-response
-description: Contain a Linux web server data leak end to end — stop every serving path, preserve evidence, rotate credentials, detect web shells and unexpected process/network behavior, harden MariaDB, and remove exposed content from caches and search indexes. Use after a public backup or export is found, during web-shell triage, or when securing a new web/database host.
+description: "Contain a Linux web server data leak: stop every serving path, preserve evidence, rotate credentials, detect web shells, harden MariaDB, purge caches and indexes. Use after an exposed backup."
 ---
 
 # Linux Web Server Exposure Response

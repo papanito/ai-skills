@@ -1,6 +1,6 @@
 ---
 name: linux-privacy-baseline
-description: Build a practical privacy baseline on Linux — threat model first, LUKS/KDE Vault encryption, GPG key hygiene, pass password storage, metadata scrubbing, VPN/Tor use, and verification. Use when protecting personal data at rest, hardening a laptop, setting up encrypted storage or a password manager, or advising on anonymity tools without overpromising.
+description: "Build a Linux privacy baseline: threat model, LUKS/KDE Vault encryption, GPG key hygiene, pass storage, metadata scrubbing, VPN/Tor, verification. Use when hardening a laptop or password manager."
 ---
 
 # Linux Privacy Baseline

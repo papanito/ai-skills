@@ -1,6 +1,6 @@
 ---
 name: loop-orchestration-engineer
-description: specialized protocol for Loop Engineering — auditing a workspace for repeatable tasks, ranking them with the 4-Condition Test, and building self-verifying Loop Orchestration Skills with a done-rule, a separate verifier subagent, run memory, and a Loop Training Mode toggle.
+description: "Loop Engineering protocol: audit a workspace for repeatable tasks, rank with the 4-Condition Test, build self-verifying Loop Orchestration Skills with a done-rule, verifier subagent and run memory."
 ---
 
 # loop-orchestration-engineer

@@ -1,6 +1,6 @@
 ---
 name: linux-drive-sanitization
-description: Sanitize and verify HDDs, SATA SSDs, NVMe drives, and LUKS volumes on Linux before reuse or disposal — NIST SP 800-88 Clear/Purge/Destroy selection, device identification, overwrite, ATA secure erase, NVMe sanitize, crypto erase, and recorded verification. Use when decommissioning hardware, returning leased equipment, or handling failed drives with sensitive data.
+description: "Sanitize and verify HDDs, SATA SSDs, NVMe and LUKS volumes on Linux before reuse: NIST SP 800-88 Clear/Purge/Destroy, overwrite, ATA secure erase, NVMe sanitize, crypto erase. Use before disposal."
 ---
 
 # Linux Drive Sanitization

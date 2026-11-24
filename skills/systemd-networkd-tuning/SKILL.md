@@ -1,6 +1,6 @@
 ---
 name: systemd-networkd-tuning
-description: Diagnose and fix slow Linux boots with systemd-analyze, wait-online delays, optional fstab mounts, masked units, and unit dependency/ordering mistakes — plus persistent systemd-networkd, NIC and sysctl tuning. Use when a server takes too long to boot, SSH is late after a reboot, a mount or wait-online job times out, or network throughput and packet drops need tuning.
+description: "Fix slow Linux boots with systemd-analyze: wait-online delays, optional fstab mounts, masked units, unit ordering. Plus persistent systemd-networkd, NIC and sysctl tuning. Use when SSH is late."
 ---
 
 # systemd Boot & Network Performance Tuning

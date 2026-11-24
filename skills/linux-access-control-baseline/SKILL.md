@@ -1,6 +1,6 @@
 ---
 name: linux-access-control-baseline
-description: Apply least privilege on Linux by auditing accounts, sudo rules, ownership, POSIX ACLs, setuid binaries, and SELinux labels — then making reversible changes without breaking services. Use when reviewing who can log in or escalate, cleaning up permission creep, or fixing SELinux denials without disabling enforcement.
+description: "Audit Linux least privilege: accounts, sudo rules, ownership, POSIX ACLs, setuid binaries, SELinux labels. Make reversible fixes without breaking services. Use when reviewing logins or escalation."
 ---
 
 # Linux Access Control Baseline
