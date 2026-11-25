@@ -205,7 +205,20 @@ git --git-dir=<repo>.git worktree remove <repo>/papanito-<name>
 git --git-dir=<repo>.git branch -d papanito/<name>
 ```
 
-### 4. Documentation Naming (Mandatory)
+### 4. Code Comments (Mandatory)
+
+* **Keep them short.** One line where possible, never a paragraph. A comment
+  explains the non-obvious "why" the code cannot show; it never narrates what
+  the line next to it already says.
+* **No dates and no change history.** Never put a date, a version, a ticket
+  number, or "added in…" into a comment. Git is the history: `git log` and
+  `git blame` answer *when* and *why something changed*, and the diff shows
+  what moved.
+* **No commented-out code.** Delete it — git can bring it back.
+* Applies to every comment form (`#`, `//`, `--`, `/* */`, `<!-- -->`) in code,
+  config, and scripts alike.
+
+### 5. Documentation Naming (Mandatory)
 
 README files always start with `README`:
 
@@ -214,7 +227,7 @@ README files always start with `README`:
 * **Directory-level:** `README.md` inside the directory it documents.
 * **Never** `readme.md`, `Readme.md`, or any other case variation.
 
-### 5. AI-Assisted Projects (Mandatory)
+### 6. AI-Assisted Projects (Mandatory)
 
 Every project that uses AI assistance MUST include an **AI Policy** section in
 its `README.md`. Add it at the start of work whenever the README lacks it
