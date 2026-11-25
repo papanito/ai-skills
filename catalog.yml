@@ -110,10 +110,8 @@ resources:
     source: https://github.com/obra/superpowers.git
     enabled: true
     npx-package: "obra/superpowers"
-    # The whole bundle is wanted, so every skill is named explicitly: an
-    # explicit list keeps the install on acman's pool + symlink path (tracked
-    # in the lockfile, removable) instead of the npx CLI's --all, which would
-    # write into every detected harness untracked.
+    # Whole bundle. Named explicitly so acman pools and symlinks it (tracked in
+    # the lockfile) instead of handing the install to `npx --all`.
     skills:
       - brainstorming
       - systematic-debugging
@@ -130,9 +128,8 @@ resources:
       - using-superpowers
       - diagnosing-superpowers
       - writing-skills
-  # MIT, single 6 MB skill: 52 diagram types rendered as self-contained
-  # HTML/SVG with an editorial design system, plus drawio/Mermaid/Excalidraw/
-  # PlantUML import and its own verify scripts.
+  # MIT; 52 diagram types as self-contained HTML/SVG, with drawio, Mermaid,
+  # Excalidraw and PlantUML import. Roughly 6 MB per pool checkout.
   - name: diagram-design
     source: https://github.com/cathrynlavery/diagram-design.git
     enabled: true
