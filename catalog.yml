@@ -53,6 +53,9 @@ local:
     # Reproduce a reported defect without changing code; record the findings
     # in the issue tracker. The /investigate-issue command is its trigger.
     - name: investigate-issue
+    # Turn a rough report into a well-formed GitLab issue: interview, label
+    # from the project's own vocabulary, confirm, then create.
+    - name: create-issue
 
   agents:
     - name: gitlab-repo-management
@@ -60,6 +63,7 @@ local:
   commands:
     - name: do-release-gitlab
     - name: investigate-issue
+    - name: create-issue
 
   rules:
     - name: agents-md
