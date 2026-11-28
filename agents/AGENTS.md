@@ -51,7 +51,7 @@ Where `main` is writable depends on the forge group, not on the size of the chan
 # Commits (non-negotiable)
 
 - **Always commit finished work.** A task is not done while its changes sit only in the working tree: stage and commit them before reporting back. Leave changes uncommitted only when the user asks to review them first.
-- **One concern per commit.** Split unrelated changes into separate commits.
+- **One concern per commit.** Split unrelated changes into separate commits. For NixOS config work that means **one host per commit**: a change touching multiple `hosts/<name>/` entries gets one commit per host (`fix[envy]: …`, `fix[envy17]: …`) — never combined subjects.
 
 # Verification (non-negotiable)
 
