@@ -1,0 +1,7 @@
+{
+  "description": "Refuse shell commands that destroy a machine or run downloaded code",
+  "event": "before-shell",
+  "script": "guard.sh",
+  "capabilities": ["decide"],
+  "timeout": 5
+}
