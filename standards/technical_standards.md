@@ -207,13 +207,17 @@ git --git-dir=<repo>.git branch -d papanito/<name>
 
 ### 4. Code Comments (Mandatory)
 
-* **Keep them short.** One line where possible, never a paragraph. A comment
-  explains the non-obvious "why" the code cannot show; it never narrates what
-  the line next to it already says.
-* **No dates and no change history.** Never put a date, a version, a ticket
-  number, or "added in…" into a comment. Git is the history: `git log` and
-  `git blame` answer *when* and *why something changed*, and the diff shows
-  what moved.
+* **Default to none.** Write a comment only when it helps a reader understand a
+  non-obvious technical reason the code cannot show (a hardware quirk, a protocol
+  constraint, an ordering requirement). One line where possible, never a paragraph.
+* **The reason belongs in the commit message, not the comment.** Why the change was
+  needed, what problem it solves, and which alternatives were rejected go into the
+  commit body. A comment that restates a decision is noise.
+* **Current state only.** Never narrate history: no "was X, now Y", no "tried A,
+  B did not work, so it is C now". When the current code exists because of a
+  constraint, state the constraint — not the experiments that found it.
+* **No dates, versions, or ticket numbers.** `git log` and `git blame` answer *when*
+  and *why*; the diff shows what moved.
 * **No commented-out code.** Delete it — git can bring it back.
 * Applies to every comment form (`#`, `//`, `--`, `/* */`, `<!-- -->`) in code,
   config, and scripts alike.
