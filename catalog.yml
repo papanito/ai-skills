@@ -27,6 +27,7 @@ local:
     - name: systemd-networkd-tuning
     # Linux playbooks. The linux tag puts them in the platform-engineer
     # profile; the security ones also install with security-engineer.
+    # oom-killer stays in the developer selection as well.
     - name: linux-ssh-hardening
       tags: [security-engineer, linux]
     - name: linux-firewall-baseline
@@ -48,7 +49,7 @@ local:
     - name: linux-supply-chain-safety
       tags: [security-engineer, linux]
     - name: linux-oom-killer-protection
-      tags: [linux]
+      tags: [developer, linux]
     # Docker Compose v2 stack hygiene distilled from the tecmint guide.
     - name: docker-compose-stack-hygiene
     # Reproduce a reported defect without changing code; record the findings
