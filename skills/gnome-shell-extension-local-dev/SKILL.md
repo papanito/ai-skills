@@ -1,130 +1,226 @@
 ---
 name: gnome-shell-extension-local-dev
-description: "Build, symlink-install, enable, debug, and package a GNOME Shell extension locally on GNOME 46–50 (Wayland-safe). Use when creating or iterating on any gnome-shell extension."
+description: "Build, symlink-install, debug, review and package a GNOME Shell extension on GNOME 45–51 (Wayland-safe, ESM). Use when creating or iterating on any gnome-shell extension, and before publishing one: it carries the EGO review rules and gjs.guide best practices, the lifecycle leaks and latched async state reviewers reject, and the zip shape extensions.gnome.org expects."
 ---
 
-# GNOME Shell Extension Local Dev (GNOME 46–50)
+# GNOME Shell Extension Development & Review (GNOME 45–51)
 
 ## When to use
-Creating, iterating on, or packaging a GNOME Shell extension. Covers project structure, import paths, gettext, threading, live install/enable, debugging, and CI packaging.
+
+Creating, iterating on, reviewing or packaging a GNOME Shell extension. Two normative
+sources, both enforced below:
+
+- EGO review rules: <https://gjs.guide/extensions/review-guidelines/review-guidelines.html>
+- gjs.guide best practices: <https://gjs.guide/extensions/review-guidelines/best-practices.html>
+- GNOME HIG, for preferences and dialogs: <https://developer.gnome.org/hig/>
+
+Core principle: **review checks lifecycle correctness and reviewability, not features.** A
+feature-complete extension that leaks a source or latches its poller is rejected; a boring
+one that cleans up is approved.
+
+## The three general rules (everything else follows)
+
+1. Nothing is created, connected or modified before `enable()` runs — the constructor and
+   module top level hold static data only (no `St.Widget`, no `Gio.Settings`, no signals, no
+   sources).
+2. `enable()` creates objects, connects signals, adds main-loop sources.
+3. `disable()` destroys, disconnects and removes all of it.
 
 ## Project structure (GNOME 50 verified)
+
 ```
 <uuid>@<domain>/
-  metadata.json          # uuid, name, shell-version[], version (int), version-name (str), settings-schema, gettext-domain
-  extension.js           # import { Extension, gettext as _ } from 'resource:///org/gnome/shell/extensions/extension.js'
-  prefs.js               # import { ExtensionPreferences } from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js'
-  codeburn.js (etc)      # helper modules — receive gettext as a parameter, never import it
-  stylesheet.css
-  schemas/<schema>.gschema.xml
-  install.sh             # symlink/enable/reload script (pure bash)
-  Makefile               # install/link/uninstall/schemas targets
-  .gitlab-ci.yml         # pack/validate/upload/release pipeline
+  metadata.json          # uuid, name, shell-version[], version-name, url
+  extension.js           # imports Extension from resource:///org/gnome/shell/extensions/extension.js
+  prefs.js               # ExtensionPreferences from resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js
+  helper.js              # no shell imports if also used by prefs; no gettext import ever
+  stylesheet.css         # only if loaded explicitly
+  schemas/*.gschema.xml
+  install.sh             # symlink/enable/unlink script
 ```
-UUID format: `name@domain.tld`. The extension dir name MUST equal the uuid.
 
-## Import paths (critical — getting either wrong silently breaks loading)
-- **extension.js**: `import { Extension, gettext as _ } from 'resource:///org/gnome/shell/extensions/extension.js'` (lowercase `shell`)
-- **prefs.js**: `import { ExtensionPreferences } from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js'` (capital `Shell/Extensions`, different path `js/extensions/prefs.js`)
-- **helper modules**: do NOT import gettext. Receive it as a constructor/method parameter from extension.js.
+UUID format `extension-id@namespace`; the install directory name MUST equal the uuid.
+Shared helper modules must import neither `St`/`Clutter`/`Meta`/`Shell` nor
+`Gtk`/`Gdk`/`Adw` — the two processes are isolated, and `prefs/`-only modules belong in a
+`prefs/` directory so the split is visible.
+
+## Import paths (critical — either one silently breaks loading)
+
+- **extension.js**: `resource:///org/gnome/shell/extensions/extension.js` (lowercase `shell`)
+- **prefs.js**: `resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js` (capital
+  `Shell/Extensions`, path `js/extensions/prefs.js`)
+
+## Lifecycle contract (the rejection hot spots)
+
+- `destroy()` order: remove sources → disconnect signals → release children →
+  `super.destroy()` **last**.
+- `enable()` and `disable()` sit next to each other; no method aliasing.
+- The owner of a resource cleans it up: whoever connects, adds a source, or opens a socket
+  also removes it. Never initialise in one class and clean up in another.
+- No `this._destroyed` / `this._enabled` guards. Null the owner's reference instead; after
+  `destroy()` the instance is never used again.
+- Source removal is written **adjacent** to creation, and an existing source is removed
+  before a new one is created.
+- `GObject.Object.run_dispose()` is not called; if it truly is required, the line carries a
+  comment explaining why.
+- `disable()` also cancels in-flight async work — a callback firing afterwards writes into a
+  dead object.
+
+## Code shape
+
+- No `try`/`catch` around calls that do not throw in normal operation (`destroy()`,
+  `connect()`, `disconnect()`, `GLib.Source.remove()`).
+- No `?.` and no `typeof x === 'function'` guards for one fixed shell version.
+- No `Lang`, `Mainloop`, `ByteArray` (ES classes, `GLib.timeout_add`,
+  `TextEncoder`/`TextDecoder`).
+- Entry point stays small; logic lives in single-responsibility modules; duplicated blocks
+  get a helper.
+- Icons: `St.Icon`/`icon_name` in the shell, `Gtk.Image` in prefs — never emoji; progress
+  uses `ui.BarLevel`, not ASCII art.
+- Lines ≤ 200 characters; comments explain *why*, never restate code.
+- Logging stays minimal: `logError(e, 'extension-name')` for real failures, nothing per tick.
+- `GObject.registerClass` with `Signals` for custom signals; `emit` with the declared arg
+  count; prefer `constructor()` over `_init()`.
+
+## Async work in the shell
+
+The shell's main loop is the desktop. A blocking read freezes it; a latched in-flight flag
+freezes the feature just as well. `GLib.Thread.try_new()` is not introspectable in GJS —
+use `GLib.idle_add` for short synchronous work.
+
+- Every socket/process call is async (`*_async` + `*_finish`, or `Gio._promisify` + `await`).
+- Each request runs under a `Gio.Cancellable` plus a watchdog timeout that cancels it, so a
+  peer that accepts and never answers cannot latch the poller. The re-entry flag is cleared
+  on **every** exit path, including cancellation and write failure.
+- Validate the reply before using a field:
+  `typeof payload === 'object' && payload !== null && typeof payload.field === 'number'`.
+  `JSON.parse('null')` or a truncated line must become "offline", never a TypeError inside a
+  GCallback.
+- Empty replies, write failures and read failures take the **same** offline path — one
+  state, not four.
+- Nothing from a payload is interpolated straight into UI text; normalise once at the
+  transport boundary so missing keys cannot render `undefined %`.
+
+## Subprocesses and IPC
+
+- Prefer D-Bus: your own service, or `Gio.DesktopAppInfo.new('<app>.desktop').launch([], null)`
+  to open an app, instead of `Gio.Subprocess.new(['binary'])`.
+- If a process is unavoidable: no shipped binaries, silence `stdout`/`stderr`, reap it with
+  `wait_check_async`, and never run a user-writable script with elevated rights.
+- Standalone GJS scripts begin with `#!@GJS@ -m`.
 
 ## gettext (GNOME 45+ ESM)
-- `gettext` from `extension.js` can ONLY be called while an extension's code is executing
-- Calling `_()` at module-import time (top-level const, helper module import) throws `Error: gettext can only be called from extensions` → extension fails to load (state INITIALIZED, stuck in error, indicator never appears)
-- **Correct pattern**: in `extension.js`, pass `_` (the module-level import) into helper constructors: `new MyIndicator(settings, _)`. Helpers store as `this._` and call `this._('...')` only inside method bodies (render/init time)
-- In `prefs.js`, use `this.gettext.bind(this)` as a local `_` inside `fillPreferencesWindow`
-- Add `gettext-domain` to `metadata.json`
-- Debug: `gdbus call --session --dest org.gnome.Shell.Extensions --object-path /org/gnome/Shell/Extensions --method org.gnome.Shell.Extensions.GetExtensionErrors <uuid>`
 
-## Threading (GJS)
-- `GLib.Thread.try_new()` is NOT introspectable in GJS — throws immediately
-- Use `GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => { ... return GLib.SOURCE_REMOVE; })` for synchronous spawns that take ~1s
-- The shell tolerates a brief block at idle priority
+- `gettext` from `extension.js` is callable only while extension code runs. Calling `_()` at
+  module-import time throws `gettext can only be called from extensions` and the extension
+  never loads.
+- Pass `_` into helper constructors (`new Indicator(settings, _)`); helpers never import it.
+- In `prefs.js` use `this.gettext.bind(this)`.
+- Add `gettext-domain` to `metadata.json`.
 
-## GObject signals
-- Declare in `registerClass`: `GObject.registerClass({ Signals: { 'my-signal': {} } }, class ...)`
-- Emit with matching arg count: `this.emit('my-signal')` for 0-arg signals
-- `emit('my-signal', null)` on a 0-arg signal throws `Signal requires 0 args got 1`
+## metadata.json
 
-## Install for live editing (symlink)
+- `uuid` = `extension-id@namespace`; namespace is a real domain or account
+  (`username.gitlab.io`), never `gnome.org`.
+- `shell-version` lists only stable releases actually tested (one development release
+  allowed) — never "the future".
+- `version` is **absent**: EGO assigns it. `version-name` is fine.
+- `session-modes` is absent unless `unlock-dialog` is genuinely required; then `disable()`
+  must say why and keyboard signals must be dropped in that mode.
+- `url` points at the issue tracker; no speculative keys.
+- Settings: `settings-schema` in metadata, schema ID based on
+  `org.gnome.shell.extensions`, path under `/org/gnome/shell/extensions`, file named
+  `<schema-id>.gschema.xml`, used via `this.getSettings()` with no argument.
+
+## Shipping
+
+- The EGO zip has `metadata.json` at its **root** (no `<repo>/` or `<uuid>/` wrapper) and no
+  tests, packaging or build files — build it from the installed tree, not the checkout.
+- License must be GPL-2.0-or-later-compatible; borrowed code needs attribution;
+  `SPDX-License-Identifier` headers help reviewers.
+- No telemetry, no obfuscation, no minified output.
+- AI-generated code carries
+  `// Generated with AI for personal use.` and the "do not upload to EGO unless you
+  understand and can maintain this code" notice, and removes those lines before any upload.
+
+## Install for live editing
+
 ```sh
 UUID=name@domain.tld
 EXT=~/.local/share/gnome-shell/extensions/$UUID
 ln -sfn "$PWD" "$EXT"
-# compile schema into BOTH the extension's schemas/ dir AND the user schemas dir
-glib-compile-schemas --strict --targetdir=schemas schemas
-cp schemas/gschemas.compiled ~/.local/share/glib-2.0/schemas/gschemas.compiled
 ```
 
-## glib-compile-schemas not on PATH (NixOS)
-```sh
-GLIB_CS=$(command -v glib-compile-schemas || ls /nix/store/*-glib-*-dev/bin/glib-compile-schemas | head -1)
-```
+GNOME Shell scans `~/.local/share/gnome-shell/extensions` only at session start (Wayland), so
+a freshly symlinked extension needs one re-login. After that, `DisableExtension` +
+`EnableExtension` toggle it live; `ReloadExtension` is not implemented on GNOME 50.2, so code
+edits also need a restart.
 
-## Enable + reload via DBus
 ```sh
-# DBus interface: org.gnome.Shell.Extensions at /org/gnome/Shell/Extensions
 gdbus call --session --dest org.gnome.Shell.Extensions \
   --object-path /org/gnome/Shell/Extensions \
-  --method org.gnome.Shell.Extensions.EnableExtension <uuid>
+  --method org.gnome.Shell.Extensions.EnableExtension <uuid>   # (true,) for known extensions
 gdbus call --session --dest org.gnome.Shell.Extensions \
   --object-path /org/gnome/Shell/Extensions \
-  --method org.gnome.Shell.Extensions.GetExtensionInfo <uuid>
-```
-- `EnableExtension` returns `(true,)` for known extensions, `(false,)` for unknown
-- `GetExtensionInfo` returns `(@a{sv} {},)` (empty dict) for unknown extensions
-- `ReloadExtension` is NOT implemented on GNOME 50.2
-
-## Shell scan limitation (Wayland)
-- GNOME Shell scans `~/.local/share/gnome-shell/extensions` only at startup
-- No DBus method triggers a fresh scan
-- A freshly symlinked extension needs a one-time shell restart (log out/in)
-- After first scan, `DisableExtension` + `EnableExtension` can toggle live
-- `ReloadExtension` not implemented → code edits also need restart on GNOME 50.2
-- Pre-add uuid to `enabled-extensions` gsettings so it auto-enables on next login
-
-## UninstallExtension DANGER
-- `UninstallExtension` DBus method (and `gnome-extensions uninstall`) FOLLOWS SYMLINKS
-- On a symlinked extension, it recursively deletes the REAL source directory including .git
-- NEVER call UninstallExtension on a symlinked extension
-- To remove: `rm ~/.local/share/gnome-shell/extensions/<uuid>` (removes symlink only)
-
-## gsettings enabled-extensions (pure bash)
-```sh
-# Parse GLib variant text: ['a','b'] or @as []
-parse() { gsettings get org.gnome.shell enabled-extensions | sed "s/^@\w\+\s*\[//; s/^\[//; s/\]$//; s/'//g; s/, /\n/g" | sed '/^$/d'; }
-# Rebuild: ['a','b']
-join() { local items=() line; while IFS= read -r line || [[ -n "$line" ]]; do [[ -z "$line" ]] && continue; items+=("'$line'"); done; local j; j="$(IFS=,; printf '%s' "${items[*]}")"; printf '[%s]' "$j"; }
-# Append idempotent
-add() { local list; list="$(parse)"; printf '%s\n' "${list}" | grep -qxF "$UUID" && return 0; gsettings set org.gnome.shell enabled-extensions "$(printf '%s\n%s\n' "${list}" "$UUID" | join)"; }
-```
-
-## Debugging
-```sh
-# Check extension state and errors
+  --method org.gnome.Shell.Extensions.GetExtensionInfo <uuid>   # ({}), for unknown
 gdbus call --session --dest org.gnome.Shell.Extensions \
   --object-path /org/gnome/Shell/Extensions \
-  --method org.gnome.Shell.Extensions.GetExtensionErrors <uuid>
-gdbus call --session --dest org.gnome.Shell.Extensions \
-  --object-path /org/gnome/Shell/Extensions \
-  --method org.gnome.Shell.Extensions.GetExtensionInfo <uuid>
-# Check journal for stack traces
-journalctl --user -b | grep -i "codeburn\|<uuid>" | tail -20
+  --method org.gnome.Shell.Extensions.GetExtensionErrors <uuid> # must be (@as [],)
 ```
 
-## Packaging (CI)
-- `gnome-extensions pack` segfaults in Fedora 41 CI. Use manual zip:
-```sh
-mkdir -p dist/staging/schemas
-cp metadata.json extension.js prefs.js *.js stylesheet.css dist/staging/
-cp schemas/*.gschema.xml schemas/gschemas.compiled dist/staging/schemas/
-cd dist/staging && zip -r ../<uuid>.shell-extension.zip . && cd ../..
-```
-- `gnome-extensions pack --extra-source=<file>` is needed for helper modules (codeburn.js, ui.js) — without it they're omitted from the zip
-- ZIP structure: files at archive root, `schemas/` subdir — no top-level directory wrapper
+`UninstallExtension` (and `gnome-extensions uninstall`) **follows symlinks** and deletes the
+real checkout, `.git` included. Never call it on a symlinked extension: `rm` the symlink.
 
-## CI gotchas
-- `[skip ci]` in commit messages permanently poisons the tag — GitLab skips ALL pipelines for that commit. Use `workflow:rules` with `$CI_COMMIT_MESSAGE =~ /^release:.*/` + `when: never` instead
-- `CI_REPOSITORY_URL` embeds the CI token (`gitlab-ci-token:[MASKED]@...`). Use `CI_PROJECT_URL` for constructing push URLs
-- `python3` not available in `before_script` on Fedora 41 (before `dnf install`). Use `sed` for file patching
-- YAML colons in script strings break parsing. Use `|` block scalars for lines containing `:` followed by text
+GSettings schemas: compile into `schemas/` and the user schema dir
+(`glib-compile-schemas --strict --targetdir=schemas schemas`), and add the uuid to
+`org.gnome.shell enabled-extensions` so it survives the next login.
+
+## Packaging
+
+- `gnome-extensions pack` segfaults in some CI images (Fedora 41). Build the zip manually
+  from the installed tree; include helper modules with `--extra-source` if you do use it.
+- ZIP layout: files at the archive root, `schemas/` as a subdirectory.
+- CI gotchas: `[skip ci]` poisons the commit for every pipeline; `CI_REPOSITORY_URL` embeds
+  the job token (use `CI_PROJECT_URL`); `python3` may be absent before `before_script`
+  installs it (use `sed`); YAML colons in `script:` need block scalars.
+
+## Review procedure
+
+Run against the code being reviewed, in this order.
+
+1. **Static greps** — every hit is a finding:
+
+   ```sh
+   grep -nE 'run_dispose|\?\.|typeof [a-zA-Z_.]+ === .function' *.js
+   grep -nE 'new Lang|imports\.mainloop|ByteArray|Gtk\.|Gdk\.|Adw\.' *.js
+   grep -nE 'timeout_add|Gio\.Cancellable|Gio\.Subprocess' *.js
+   grep -nE 'console\.(log|error)|print\(' *.js
+   grep -n '"version"\|"session-modes"\|"settings-schema"' metadata.json
+   awk 'length > 200 {print FILENAME":"FNR": "length}' *.js
+   ```
+
+2. **Lifecycle read-through**: for every object created in `enable()`/the constructor find
+   its destruction; for every `connect()` the `disconnect()`; for every source its removal,
+   adjacent to the creation.
+3. **Async audit**: for each `*_async` call, confirm cancellable, watchdog, in-flight flag
+   cleared on every exit path, and payload validation.
+4. **Parse check** without a session: `gjs -m extension.js` must fail on `resource://`
+   imports, never with a `SyntaxError`.
+5. **Install and observe**: symlink, re-login on Wayland, `GetExtensionErrors` must answer
+   `(@as [],)`.
+6. **Package check**: build the zip, extract it, confirm `metadata.json` at the root.
+
+## Common AI-generated defects
+
+| Symptom | Why it fails | Fix |
+| --- | --- | --- |
+| `if (this._destroyed) return;` in `destroy()` | explicitly discouraged; double-free logic | null the owner's reference |
+| `run_dispose()` in teardown | disposes a live GObject; callbacks write into it | disconnect + drop references |
+| `try { GLib.Source.remove(id); } catch {}` | removal does not throw | plain call |
+| `this._x?.destroy()` | optional chaining on a guaranteed value | plain call or explicit `if` |
+| `_busy` set before an async call | latches forever when the peer never answers | cancellable + watchdog + clear on every path |
+| one `read_bytes_async(16384)` for a line protocol | silent truncation, silent empty reply | accumulate/read a line, cap the size, validate |
+| `JSON.parse` result used unchecked | `null`/array payload → TypeError in a GCallback | validate type and fields first |
+| `Gio.Subprocess.new(['some-gui'])` | unreaped child, inherited stdio | `Gio.DesktopAppInfo`, or reap + silence |
+| `"version": 1` in metadata | EGO owns it | delete it |
+| zip of the checkout | `metadata.json` nested one level too deep; tests shipped | zip the installed tree |
