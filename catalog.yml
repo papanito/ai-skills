@@ -25,29 +25,30 @@ local:
     # notification or alarm with yt-dlp + ffmpeg.
     - name: ringtone-forge
     - name: systemd-networkd-tuning
-    - name: linux-oom-killer-protection
-    # Linux security playbooks distilled from linuxsecurity.com HOWTOs.
-    # Tagged so they install with the security-engineer profile/tag.
+    # Linux playbooks. The linux tag puts them in the platform-engineer
+    # profile; the security ones also install with security-engineer.
     - name: linux-ssh-hardening
-      tags: [security-engineer]
+      tags: [security-engineer, linux]
     - name: linux-firewall-baseline
-      tags: [security-engineer]
+      tags: [security-engineer, linux]
     - name: linux-access-control-baseline
-      tags: [security-engineer]
+      tags: [security-engineer, linux]
     - name: linux-attack-surface-reduction
-      tags: [security-engineer]
+      tags: [security-engineer, linux]
     - name: linux-persistence-detection
-      tags: [security-engineer]
+      tags: [security-engineer, linux]
     - name: linux-log-ir
-      tags: [security-engineer]
+      tags: [security-engineer, linux]
     - name: linux-webserver-exposure-response
-      tags: [security-engineer]
+      tags: [security-engineer, linux]
     - name: linux-drive-sanitization
-      tags: [security-engineer]
+      tags: [security-engineer, linux]
     - name: linux-privacy-baseline
-      tags: [security-engineer]
+      tags: [security-engineer, linux]
     - name: linux-supply-chain-safety
-      tags: [security-engineer]
+      tags: [security-engineer, linux]
+    - name: linux-oom-killer-protection
+      tags: [linux]
     # Docker Compose v2 stack hygiene distilled from the tecmint guide.
     - name: docker-compose-stack-hygiene
     # Reproduce a reported defect without changing code; record the findings
@@ -311,7 +312,7 @@ profiles:
     tags: [developer]
   platform-engineer:
     description: Platform, infrastructure and enterprise repository administration.
-    tags: [platform-engineer]
+    tags: [platform-engineer, linux]
   qa-engineer:
     description: Quality engineering, test workflows and code analysis.
     tags: [qa-engineer]
