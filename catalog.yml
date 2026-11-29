@@ -69,13 +69,13 @@ local:
   rules:
     - name: agents-md
 
-  # Hooks are code execution: install them with --accept-hooks.
+  # Hooks are code execution: install them with --accept-hooks. Untagged, so
+  # every profile installs the guard.
   # guard-malicious refuses `rm -rf /`, `rm -rf ~`, fork bombs, writes to a disk
-  # device, `chmod -R 777 /` and `curl … | sh`. On OpenCode acman generates the
-  # plugin module; on Claude Code it merges a handler.
+  # device, `chmod -R 777 /` and curl-pipe-shell. On OpenCode acman generates
+  # the plugin module; on Claude Code it merges a handler.
   hooks:
     - name: guard-malicious
-      tags: [developer, security-engineer]
 
   # Each resource can have:
   #   - skills: list of skill folders to symlink (from skills/ subfolder or root SKILL.md)
