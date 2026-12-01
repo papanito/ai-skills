@@ -31,6 +31,7 @@ ai-skills/
 ├── standards/
 │   └── technical_standards.md                 # Shared technical standards
 ├── catalog.yml                               # Catalog: local items, resources, plugins, profiles
+├── projects.yml                              # Project-scope actions for `acman project`
 ├── rewrite_scopes.py                          # Normalise `type(scope):` -> `type[scope]:` in history
 ├── .markdownlint-cli2.jsonc                   # Markdown linting config (MD013 disabled)
 ├── .pre-commit-config.yaml                    # Pre-commit hooks (commitlint, trailing whitespace, etc.)
@@ -56,6 +57,27 @@ You can add a **project-level** `AGENTS.md` to any working repo independently �
 ```
 
 > **Reference:** [omp context-files docs](https://omp.sh/docs/context-files)
+
+## Project setup actions
+
+`projects.yml` is the project-scope action library for `acman project`. It is
+separate from `catalog.yml` so older acman binaries keep reading the catalog
+unchanged. The DOX action is pinned to a full commit and uses the `seed`
+strategy: the first apply copies the root `AGENTS.md`, later applies update it
+only while the project has not edited it. The `speckit` action initializes or
+upgrades a spec-driven project through spec-kit's own integration commands; the
+CLI itself is installed by the `spec-kit` resource in `catalog.yml`.
+
+A repository opts in with a committed `.acman/project.yml`:
+
+```yaml
+schema: acman/project/v1
+actions:
+  - name: dox-agents
+  - name: speckit
+    with:
+      integrations: [opencode]
+```
 
 ## SKILL.md — One per Folder, Many per Workspace
 

@@ -1,0 +1,18 @@
+schema: acman/projects/v1
+actions:
+  # DOX is an AGENTS.md hierarchy: acman seeds the root contract, then leaves
+  # the file to the project because DOX expects it to evolve with the code.
+  dox-agents:
+    kind: copy
+    source: https://github.com/agent0ai/dox.git
+    ref: 765ae4ac02cc884eefcd41a3d0f71941721adb89
+    path: AGENTS.md
+    destination: AGENTS.md
+    strategy: seed
+    default: true
+  # The CLI is installed by the spec-kit resource in catalog.yml. This action
+  # only initializes or upgrades the project through spec-kit's own commands.
+  speckit:
+    kind: speckit
+    min-version: "1.4.5"
+    default: true
