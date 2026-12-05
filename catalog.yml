@@ -67,6 +67,10 @@ local:
     - name: investigate-issue
     - name: create-issue
     - name: factory-handoff
+    - name: factory-status
+    - name: factory-retry
+    - name: factory-stop
+    - name: factory-diagnose
 
   rules:
     - name: agents-md
@@ -101,6 +105,10 @@ resources:
     enabled: true
     skills:
       - factory-handoff
+      - factory-status
+      - factory-retry
+      - factory-stop
+      - factory-diagnose
   - name: anthropic-cybersecurity
     source: https://github.com/mukul975/Anthropic-Cybersecurity-Skills.git
     enabled: false
