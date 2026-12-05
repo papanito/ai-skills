@@ -58,10 +58,6 @@ local:
     # Turn a rough report into a well-formed GitLab issue: interview, label
     # from the project's own vocabulary, confirm, then create.
     - name: create-issue
-    # Hand a merged spec to the software factory: verify it on the default
-    # branch, add the `factory` label, wake the conductor. The
-    # /factory-handoff command is its trigger.
-    - name: factory-handoff
 
   agents:
     - name: gitlab-repo-management
@@ -97,6 +93,14 @@ local:
   #   - For agents: only link if explicitly listed
   #   - For plugins: report install commands (NOT symlinked)
 resources:
+  # The factory's own protocol. The hand-off skill lives next to the conductor
+  # it starts (wyssmann/software-factory), and the /factory-handoff command in
+  # commands/ is only the local trigger. SSH because the project is private.
+  - name: software-factory
+    source: git@gitlab.com:wyssmann/software-factory.git
+    enabled: true
+    skills:
+      - factory-handoff
   - name: anthropic-cybersecurity
     source: https://github.com/mukul975/Anthropic-Cybersecurity-Skills.git
     enabled: false
