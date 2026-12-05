@@ -58,6 +58,10 @@ local:
     # Turn a rough report into a well-formed GitLab issue: interview, label
     # from the project's own vocabulary, confirm, then create.
     - name: create-issue
+    # Hand a merged spec to the software factory: verify it on the default
+    # branch, add the `factory` label, wake the conductor. The
+    # /factory-handoff command is its trigger.
+    - name: factory-handoff
 
   agents:
     - name: gitlab-repo-management
@@ -66,6 +70,7 @@ local:
     - name: do-release-gitlab
     - name: investigate-issue
     - name: create-issue
+    - name: factory-handoff
 
   rules:
     - name: agents-md
