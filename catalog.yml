@@ -157,7 +157,6 @@ resources:
       - engineering/retro
       - engineering/setup-matt-pocock-skills
       - engineering/tdd
-      - engineering/to-spec
       - engineering/to-tickets
       - engineering/triage
       - engineering/wayfinder
