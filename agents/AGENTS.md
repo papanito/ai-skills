@@ -7,6 +7,13 @@ Edit ONLY in version-controlled source — never in symlink targets or runtime d
 | Skills, task agents, `AGENTS.md`, `link_resources.sh` | `ai-skills/` repo | `~/<agent dir>/agent/` (symlinks) |
 | Dotfiles (nvim, home-manager, omp config) | `~/.local/share/chezmoi/` | `~` (chezmoi target) |
 
+# Git Identity and Personal Config (non-negotiable)
+
+- **Never change the user's git identity.** No `user.name`/`user.email` writes (global or per repo), no `git config --global` writes at all, and no identity substitution via `GIT_AUTHOR_*`/`GIT_COMMITTER_*`, `--reset-author` or `--author` on the user's behalf. The identity configured in `~/.config/git/config` is the user's and stays exactly as it is.
+- **Managed dotfiles are chezmoi's to write.** `~/.config/git/config`, shell config and every other chezmoi target are produced by `chezmoi apply` from `~/.local/share/chezmoi/`. Editing the live target is drift, never a fix — and even restoring it from source happens only when the user explicitly asks.
+- **Sandbox identities stay in the sandbox.** `factory-bot <factory-bot@wyssmann.com>` belongs to the software-factory container (`scripts/phase.sh` in `wyssmann/software-factory` sets it with `git config --global`). Never run that setup on the workstation or inside a personal clone.
+- **Fixing authorship is a history rewrite.** It needs an explicit request and the same one-time authorization as a push: rewrite only the commits at issue, preserve author and committer dates, and keep or re-create their signatures.
+
 # Branches (non-negotiable)
 
 - **Create a branch only when the user asks for one.** Never cut a branch because you judge the work "needs" isolation — keep working on the branch you were given, even when it already carries unrelated commits.
