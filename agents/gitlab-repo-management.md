@@ -33,7 +33,7 @@ When the user explicitly asks for a worktree, MR, or PR:
 3. **Commit and push** the branch — the MR request is the push request for that
    branch; it is not permission for any later push.
 4. **Create a MR** using `glab mr create`:
-   - Always assign papanito as reviewer.
+   - Always assign papanito as assignee and reviewer.
    - Add adequate labels.
    - Set a descriptive title matching the commit message format.
 5. **Then stop.** Report the MR URL. Never merge it — not even when asked to. The

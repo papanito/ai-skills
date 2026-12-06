@@ -39,8 +39,10 @@ anything is created.
    outcome and the surface — "Changing the date on a phone shows a conflict",
    not "The date handler has a stale revision".
 5. **Check for duplicates first**, open and closed; link rather than duplicate.
-6. **Never close, assign, milestone or move an issue** unless explicitly asked.
-   Creating is the whole action.
+6. **Assign the user, and change nothing else.** Every new issue is created
+   with `papanito` as assignee (`--assignee papanito`); that default needs no
+   confirmation. Never close, milestone or move an issue unless explicitly
+   asked. Creating it — assigned — is the whole action.
 7. **No secrets or customer data.** If the item carries personal, security or
    legal detail, ask and mark it confidential.
 
@@ -106,16 +108,18 @@ or three candidate statements to choose from rather than guessing.
    ```sh
    glab issue create -R <group/project> \
      -t "<title>" -d "$(cat /tmp/issue.md)" \
-     -l "bug::functional,bug::mobile" --yes
+     -l "bug::functional,bug::mobile" \
+     --assignee papanito --yes
    ```
 
    Add `--confidential`, `--linked-issues` or `--milestone` only when asked or
    clearly justified.
-5. **Report the URL and the labels.** Do not close, assign or move it afterwards.
+5. **Report the URL, the labels and the assignee.** Do not close or move it
+   afterwards.
 
 **GitHub variant** (`gh`): same interview and shape;
-`gh issue create --title "<title>" --body-file <file> --label "bug"`, with
-labels read from `gh label list`.
+`gh issue create --title "<title>" --body-file <file> --label "bug" --assignee papanito`,
+with labels read from `gh label list`.
 
 ## ISSUE SHAPE (when no template exists)
 
@@ -161,7 +165,8 @@ labels read from `gh label list`.
 - Copying labels from another repository because they "look right".
 - Opening a duplicate of an issue that the duplicate search just found.
 - Filing two defects as one issue, or one defect split across three.
-- Adding a milestone, assignee or due date nobody asked for.
+- Adding a milestone or due date nobody asked for, or creating an issue that is
+  not assigned to `papanito`.
 - Closing, relabelling or "resolving" an issue in the same breath as creating it.
 
 ## STOP AND ASK

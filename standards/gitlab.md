@@ -5,7 +5,9 @@
 
 Before acting on an issue, inspect the repository origin with
 `git remote get-url origin` to identify the host; use `glab` for GitLab and
-`gh` for GitHub. Never assume the host. For GitLab issues, log time spent (for example,
+`gh` for GitHub. Never assume the host. Every issue created is assigned to
+`papanito` (`glab issue create --assignee papanito`); that default needs no
+confirmation. For GitLab issues, log time spent (for example,
 `glab issue note <id> --message "/spend 30m"` or an equivalent time-tracking
 command).
 
@@ -17,6 +19,7 @@ command).
 ## Merge Request Conventions
 
 - **Create an MR only when the user explicitly asks for one, and never merge it.** Opening an MR is never how a task is "finished" — the pushed branch is. Merging, approving, and auto-merge belong to the user alone: never run `glab mr merge`, never trigger the merge through the API or the UI, even when asked. Hand over the MR URL and its pipeline/review state instead.
+- **Every MR is assigned to `papanito` and requests `papanito` as reviewer.** Pass both at creation (`glab mr create --assignee papanito --reviewer papanito`); no separate confirmation is needed for the assignment or the review request, though creating the MR itself still requires the user's explicit ask.
 - **Add appropriate labels when creating an MR** (and when its scope changes). Map the change onto the target project's existing label set — list it with `glab api "projects/<owner>%2F<repo>/labels?per_page=100"`. Typical mapping: `type::feature` / `type::bug` / `type::maintenance` as the primary label, plus a specific one (`feature::addition`, `feature::enhancement`, `bug::functional`, `maintenance::pipelines`, `maintenance::release`, …) where one fits. Never invent labels; if nothing fits, say so instead of creating new ones unasked.
 - **Release MRs carry a release label.** An MR created by `/do-release-gitlab` always carries `maintenance::release`, or `release` where that is the project's label (create `release` once if neither exists). Other MRs use their normal type label — never a release label just because the change is a commit.
 

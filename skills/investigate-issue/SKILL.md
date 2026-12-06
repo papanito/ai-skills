@@ -33,8 +33,10 @@ issue, not a diff.
 2. **Never touch tests to make a symptom disappear.** E2E suites and their
    harness are a gate; changing them changes what is allowed to ship. If a
    test asserts the broken behaviour, say so and name the assertion.
-3. **Never close, reopen, relabel, or assign an issue** unless explicitly told.
-   A merge closes what the merge closes; an investigator does not.
+3. **Never close, reopen, relabel, or reassign an existing issue** unless
+   explicitly told. A merge closes what the merge closes; an investigator does
+   not. A *new* issue or MR it creates still follows the default: assigned to
+   `papanito`, and reviewer `papanito` on an MR.
 4. **Evidence over inference.** "Probably", "could be", and "should work" are
    not findings. Every claim in the report is backed by a request/response, a
    stored value read back, a log line, or a code path with file:line.
@@ -126,7 +128,7 @@ mechanism in the code's words.
 ### 8. Record it in the tracker
 
 - Default: **update the existing issue** (description or a comment). Create a new
-  issue only when none matches; one concern per issue.
+  issue only when none matches; one concern per issue, assigned to `papanito`.
 - Title names the defect and the surface, not the guessed cause.
 - Labels come from the tracker's own vocabulary (read the label list first).
 - Include the reproduction, the evidence, the non-causes checked, and the open

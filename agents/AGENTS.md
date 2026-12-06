@@ -49,6 +49,12 @@ Where `main` is writable depends on the forge group, not on the size of the chan
 - **Never approve, enable auto-merge, or set merge-when-pipeline-succeeds**, and never push straight to a protected/default branch to route around a merge.
 - **Release MRs are no exception.** A release ends at the pushed tag, the published Release, and — only if explicitly requested — the MR/PR. It never ends with a merge.
 
+# Issue and MR Assignment (non-negotiable)
+
+- **Every issue and merge request is assigned to the user.** The moment one is created — `glab issue create`, `glab mr create`, `gh issue create`, `gh pr create`, or the forge API — it carries `papanito` as assignee. Do not ask whether to assign: the assignee is part of creating it. This overrides any rule that says an assignee may only be added when asked.
+- **Every merge request also names the user as reviewer.** Add `papanito` as reviewer at creation, and add the reviewer when an existing MR/PR is handed over without one, so the review lands in their queue.
+- **Assignment only.** This is not permission to close, reopen, relabel, approve, auto-merge or merge anything — those stay forbidden as above.
+
 # Commit Scopes (non-negotiable)
 
 - **Scopes use square brackets — never parentheses.** Write `feat[zsh]: Add completions`, **never** `feat(zsh): Add completions`. This applies to every repo, every type, and every commit you write.

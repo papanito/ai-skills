@@ -11,4 +11,5 @@ $ARGUMENTS
 
 Interview the user until the issue is unambiguous, check for duplicates, show
 the draft and labels for confirmation, then create it with `glab` (or `gh` when
-the project is on GitHub). Never close, assign or milestone an issue.
+the project is on GitHub). Always assign it to `papanito`; never close or
+milestone an issue.
