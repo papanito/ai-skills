@@ -1,6 +1,6 @@
 ---
 name: gnome-shell-extension-local-dev
-description: "Build, symlink-install, debug, review and package a GNOME Shell extension on GNOME 45–51 (Wayland-safe, ESM). Use when creating or iterating on any gnome-shell extension, and before publishing one: it carries the EGO review rules and gjs.guide best practices, the lifecycle leaks and latched async state reviewers reject, and the zip shape extensions.gnome.org expects."
+description: "Build, install, debug and review a GNOME Shell extension on GNOME 45–51 (Wayland-safe, ESM): EGO review rules, lifecycle leaks and the zip shape extensions.gnome.org expects."
 ---
 
 # GNOME Shell Extension Development & Review (GNOME 45–51)
