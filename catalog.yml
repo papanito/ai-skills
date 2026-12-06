@@ -71,6 +71,7 @@ local:
     - name: factory-retry
     - name: factory-stop
     - name: factory-diagnose
+    - name: write-spec
 
   rules:
     - name: agents-md
@@ -109,6 +110,7 @@ resources:
       - factory-retry
       - factory-stop
       - factory-diagnose
+      - write-spec
   - name: anthropic-cybersecurity
     source: https://github.com/mukul975/Anthropic-Cybersecurity-Skills.git
     enabled: false
