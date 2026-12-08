@@ -5,8 +5,8 @@ skills; this file only routes to them.
 
 ## Routing
 
-- **Enforce a skill's STOP-and-ask.** If it tells you to stop and ask, that
-  decision is the user's.
+- **A STOP condition is the user's decision.** Surface the question and wait;
+  never resolve it with a judgement call of your own.
 - **Route verification to a fresh context.** Report what you ran and what it
   printed; do not self-certify a result.
 
