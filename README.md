@@ -219,11 +219,11 @@ See the acman catalog reference for exact per-kind paths.
 
 The catalog manifest defines `local`, `resources`, `plugins` and `profiles`:
 
-#### `local:` — Local skills from this repo
+### `local:` — Local skills from this repo
 
 Local items from this repository. Only listed items with `enabled: true` are installed.
 
-#### `resources:` — External resources
+### `resources:` — External resources
 
 Each resource can have:
 
@@ -242,7 +242,7 @@ Each resource can have:
 
 When `npx-package` or `command` is set, the resource is never cloned or symlinked — it's installed via the command.
 
-#### `plugins:` — Standalone plugins
+### `plugins:` — Standalone plugins
 
 Plugins are reported with harness-specific install commands but never auto-installed. Add `tags` so profiles can select them.
 

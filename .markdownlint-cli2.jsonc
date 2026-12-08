@@ -1,8 +1,21 @@
 // markdownlint-cli2 configuration
-// Disable MD013 (line length) — wrapped prose in tables and frontmatter is fine.
+// MD013 is off: wrapped prose in tables and frontmatter is fine.
+// Every command and skill starts with YAML frontmatter, so it is ignored
+// rather than read as a horizontal rule and a missing H1.
 {
   "config": {
     "MD013": false,
+    "frontMatter": "^---\\n[\\s\\S]*?\\n---\\s*$",
     "default": true
-  }
+  },
+  "globs": ["**/*.md"],
+  "ignores": ["node_modules/**"],
+  "overrides": [
+    {
+      // A command is a procedure triggered by a name, not a document: it opens
+      // with frontmatter and an H2 section, so MD041 does not apply.
+      "files": ["**/commands/*.md"],
+      "config": { "MD041": false }
+    }
+  ]
 }

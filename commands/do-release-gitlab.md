@@ -9,6 +9,7 @@ $ARGUMENTS
 ```
 
 You **MUST** consider the user input before proceeding (if not empty). `$ARGUMENTS` may contain:
+
 - A bump level: `major`, `minor`, or `patch` (e.g. `/do-release-gitlab minor`)
 - An explicit target version (e.g. `/do-release-gitlab 2.4.0` — must start with a digit)
 - Optional free-text notes to include in the release notes
@@ -153,7 +154,7 @@ Produce a complete, traceable release with THREE distinct artifacts:
      description as its own block, one directive per issue, because that is the
      pattern GitLab and GitHub act on at merge:
 
-     ```
+     ```text
      ## Closes
 
      Closes #467
@@ -179,12 +180,12 @@ Produce a complete, traceable release with THREE distinct artifacts:
        - The block belongs to the MR/PR description only. The release notes
          file and the published Release stay customer-facing prose — a
          `Closes` line there closes nothing and reads as noise.
-        - **Closing happens AT MERGE by default, and only the owner merges**
+       - **Closing happens AT MERGE by default, and only the owner merges**
           (owner directive 2026-11-11). A `Closes #N` line is the merge-time
           mechanism: it closes nothing during the run, so an unmerged release
           legitimately leaves its issues open. Say so in the report instead of
           treating it as a missing step.
-        - **When the invocation explicitly asks to close them** (for example
+       - **When the invocation explicitly asks to close them** (for example
           `/do-release-gitlab --close-issues`, or "close the issues" in free
           text), close exactly the still-open issues this release implements —
           the `Closes` set, after the tag exists. For each: add one note naming
