@@ -5,9 +5,6 @@ skills; this file only routes to them.
 
 ## Routing
 
-- **Match the task to a skill by its `description`.** A skill's description is
-  advertised on every request and is binding before its body is loaded. With no
-  match, answer as a generalist.
 - **Enforce a skill's STOP-and-ask.** If it tells you to stop and ask, that
   decision is the user's.
 - **Follow the hand-offs a skill names** instead of reading everything.
@@ -24,6 +21,8 @@ skills; this file only routes to them.
 | Repository layout and worktree configuration | `git-worktree-management` |
 | Frontend application layout | `frontend-design-templates` |
 | `@wyssmann/design-system` work | `design-system-package` |
+
+No row fits: answer as a generalist.
 
 Repository creation and settings are in
 `skills/gitlab-repo-management/SKILL.md`, which `gitlab-management` hands off
