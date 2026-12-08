@@ -15,6 +15,7 @@ local:
     - name: commit-management
     - name: mr-management
     - name: gitlab-management
+    - name: gitlab-repo-management
     - name: markdown-docs
     - name: coding-standards
     - name: expert-in-swiss-laws
@@ -70,9 +71,6 @@ local:
     # Turn a rough report into a well-formed GitLab issue: interview, label
     # from the project's own vocabulary, confirm, then create.
     - name: create-issue
-
-  agents:
-    - name: gitlab-repo-management
 
   commands:
     - name: do-release-gitlab

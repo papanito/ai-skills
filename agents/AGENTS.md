@@ -25,8 +25,9 @@ skills; this file only routes to them.
 | Frontend application layout | `frontend-design-templates` |
 | `@wyssmann/design-system` work | `design-system-package` |
 
-Repository creation and settings are driven from
-`agents/gitlab-repo-management.md`, which `gitlab-management` delegates to.
+Repository creation and settings are in
+`skills/gitlab-repo-management/SKILL.md`, which `gitlab-management` hands off
+to.
 
 <!-- CODEGRAPH_START -->
 ## CodeGraph

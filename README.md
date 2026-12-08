@@ -11,8 +11,7 @@ To decouple agent and skill definitions from specific coding tool configurations
 ```text
 ai-skills/
 ├── agents/
-│   ├── AGENTS.md                              # Systemwide traffic-controller file
-│   └── gitlab-repo-management.md              # Task agent (pinned model + skill delegation)
+│   └── AGENTS.md                              # Systemwide traffic-controller file
 ├── skills/
 │   ├── expert-in-swiss-laws/
 │   │   └── SKILL.md

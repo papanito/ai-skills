@@ -66,5 +66,5 @@ for GitLab and `gh` for GitHub. Never assume the host.
   `wyssmann/infrastructure/tf-gitlab`: a `repos_*.tf` change, pushed to a branch,
   applied by Terraform Cloud on merge. Confirm the result from the Cloud run,
   never by mutating something with the CLI.
-- Repository defaults, the creation interview and the ACL presets are in
-  `agents/gitlab-repo-management.md`. Read it before touching `repos_*.tf`.
+- Repository defaults, the creation interview and the ACL presets are owned by
+  `skill://gitlab-repo-management`. Load it before touching `repos_*.tf`.
