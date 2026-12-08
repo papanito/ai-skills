@@ -10,6 +10,13 @@ local:
   # and are always installed; tagged elements are selected with
   # `acman install --tag <tag>`.
   skills:
+    # The rules themselves. AGENTS.md only routes to these, so each one is
+    # loadable on its own and carries its own hard limits in the description.
+    - name: commit-management
+    - name: mr-management
+    - name: gitlab-management
+    - name: markdown-docs
+    - name: coding-standards
     - name: expert-in-swiss-laws
       tags: [legal]
     - name: lazyvim-expert

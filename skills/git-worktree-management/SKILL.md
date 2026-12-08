@@ -83,10 +83,43 @@ wt merge papanito/feature-name
 wt remove feature-name
 ```
 
-## 6. Where `main` Is Writable
+## 6. Bare clone + worktrees (papanito-style repos)
 
-The policy is defined once, in
-[standards/technical_standards.md](../../standards/technical_standards.md)
-(§Main Writability). For this skill the consequence is one thing: a shared
+`wt` is for repositories cloned normally. A `papanito`-style repository is
+instead a **bare clone plus worktrees**, laid out by hand:
+
+```text
+~/Projects/papanito/
+  <repo>.git/                          # bare repo (canonical)
+  <repo>/                              # base dir (container for worktrees)
+    main/                              # main branch
+    papanito-<name>/                   # papanito/<name> branch
+```
+
+* **Bare repo:** `~/Projects/papanito/<repo>.git` is canonical. Never work in it
+  directly.
+* **Worktree dirs:** one per branch under the base dir, with `/` in the branch
+  name replaced by `-` (`papanito/topic` → `papanito-topic`).
+
+```bash
+# Create a branch + worktree inside the base dir
+git --git-dir=<repo>.git worktree add -b papanito/<name> <repo>/papanito-<name> main
+
+# Main worktree, if it does not exist yet
+git --git-dir=<repo>.git worktree add <repo>/main main
+
+# Clean up
+git --git-dir=<repo>.git worktree remove <repo>/papanito-<name>
+git --git-dir=<repo>.git branch -d papanito/<name>
+```
+
+The broader landscape — forges, organizations, subgroups under `~/Projects/` —
+is in [directory-hierarchy.md](../../standards/directory-hierarchy.md).
+
+## 7. Where `main` Is Writable
+
+The policy lives once, in
+[skills/commit-management/SKILL.md](../commit-management/SKILL.md) (*Where
+`main` is writable*). For this skill the consequence is one thing: a shared
 `wyssmann/*` project is the case where `wt switch --create <topic>` follows the
 branch rule instead of asking for it.

@@ -139,8 +139,8 @@ Produce a complete, traceable release with THREE distinct artifacts:
    - **Never merge — nor approve, nor enable auto-merge** (owner directive
      2026-11-11). This flow ends at the pushed tag, the published Release, and
      (when asked) the open MR/PR. Report the MR/PR URL and its pipeline state,
-     then stop: merging is the user's action (see `agents/AGENTS.md` →
-     *Merge Requests*).
+     then stop: merging is the user's action (see
+     `skills/mr-management/SKILL.md`).
    - **The MR/PR is ALWAYS opened** (owner directive 2026-11-11): every release
      run creates it. "Finished" means committed, pushed, tagged, Release
      published, and the MR/PR open — never just pushed.

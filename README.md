@@ -29,7 +29,7 @@ ai-skills/
 │   └── terraform-platform-engineer/
 │       └── SKILL.md
 ├── standards/
-│   └── technical_standards.md                 # Shared technical standards
+│   └── directory-hierarchy.md                 # Where a forge or group lives under ~/Projects
 ├── catalog.yml                               # Catalog: local items, resources, plugins, profiles
 ├── projects.yml                              # Project-scope actions for `acman project`
 ├── rewrite_scopes.py                          # Normalise `type(scope):` -> `type[scope]:` in history
@@ -248,7 +248,10 @@ Plugins are reported with harness-specific install commands but never auto-insta
 
 ### Working Path Discipline
 
-All edits belong in this repo (the version-controlled source), never in the symlink targets. `acman sync` and `chezmoi apply` propagate from source to runtime — editing a symlink target silently breaks the link or gets overwritten on the next apply. Dotfiles follow the same rule: edit in the chezmoi working directory (`~/.local/share/chezmoi/`), not in `~/.config/` directly.
+Edit this repository, never the symlink targets it is linked to: `acman sync`
+and `chezmoi apply` propagate from source to runtime, so an edit in a target is
+lost or breaks the link on the next apply. The binding rule and its table live
+in `skills/coding-standards/SKILL.md`.
 
 ### Profiles
 
