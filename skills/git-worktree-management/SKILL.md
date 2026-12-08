@@ -1,6 +1,6 @@
 ---
 name: worktrunk-strategy
-description: Directory layout and worktrunk (wt) worktrees across github.com, gitlab.com, papanito, playground and wyssmann, plus the per-group push/merge policy (personal direct, wyssmann via MR, ff only).
+description: Directory layout and worktrunk (wt) worktrees across github.com, gitlab.com, papanito, playground and wyssmann — where a repository lives and where its worktrees go.
 ---
 
 # Multi-Group Worktrunk & Worktree Strategy
@@ -85,15 +85,8 @@ wt remove feature-name
 
 ## 6. Where `main` Is Writable
 
-The forge group decides, not the size of the change:
-
-| Repository | Direct push to `main` | Normal path |
-| :--- | :--- | :--- |
-| `papanito/*`, `playground/*` (gitlab.com and github.com) | allowed | small fixes commit straight to `main`; large changes (feature, refactor, several commits, a release) use `wt switch -c <topic>` and a merge request |
-| `wyssmann/*` and its subgroups (`terraform`, `ansible`, `kubernetes`, `jenkins`, `documents`, `projects`, `infrastructure`) | blocked | always `papanito/<topic>` via `wt switch -c <topic>`, then a merge request |
-| `wyssmann/infrastructure/tf-gitlab` (local checkout `tf-scm`) | allowed | direct commits; this repository manages the protection rules for all the others |
-
-- A shared project's `main` accepts no direct push at all — not from the owner, not with force. The only writable path is a `papanito/...` branch.
-- A branch on a shared project is mandatory: it is the rule, not an unrequested extra branch.
-- Merges are fast-forward only: GitLab uses `merge_method = ff`, GitHub allows rebase merges only. Never enable merge commits or squash merging.
-- Release MRs (`/do-release-gitlab`) carry `maintenance::release`, or `release` where the project defines it. Other MRs use their normal type label.
+The policy is defined once, in
+[standards/technical_standards.md](../../standards/technical_standards.md)
+(§Main Writability). For this skill the consequence is one thing: a shared
+`wyssmann/*` project is the case where `wt switch --create <topic>` follows the
+branch rule instead of asking for it.

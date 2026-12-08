@@ -25,7 +25,9 @@ command).
 
 ## Repository Push Policy
 
-`main` is writable by direct push only on personal projects (`papanito/*`, `playground/*`) and on `wyssmann/infrastructure/tf-gitlab` (`tf-scm`), which bootstraps the SCM rules. Every other `wyssmann/*` project — including its subgroups — protects `main`: work lands through a `papanito/<topic>` branch and a merge request, with no force push. GitLab merges are fast-forward only (`merge_method = ff`); GitHub mirrors allow rebase merges only. See the shared `AGENTS.md` for the full table.
+Where `main` is writable is defined once, in
+`standards/technical_standards.md` (§Main Writability). For GitLab that means
+fast-forward merges only (`merge_method = ff`) and never a force push.
 
 ## Release Push
 

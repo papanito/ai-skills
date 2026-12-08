@@ -21,6 +21,11 @@ local:
     - name: git-worktree-management
     - name: github-ghec
     - name: gnome-shell-extension-local-dev
+    # The two AGENTS.md conventions that outgrew a single line: the frontend
+    # template is the mandatory starting point for an app, and design-system
+    # work crosses from the consuming app into the package repo.
+    - name: frontend-design-templates
+    - name: design-system-package
     # Media: turn a described sound (or a YouTube clip) into a ringtone,
     # notification or alarm with yt-dlp + ffmpeg.
     - name: ringtone-forge

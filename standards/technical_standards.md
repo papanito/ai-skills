@@ -62,17 +62,8 @@ Determine the format in this order:
 
 #### Push Conventions
 
-* **NEVER push unless the user explicitly asks.** Commits stay local; after
-  committing, report the local state (branch tip, unpushed commits) and wait.
-  This applies to feature branches and the default branch alike.
-* **A push is always a one-time authorization.** Each push needs its own
-  request — an earlier "push it", the branch's previous push, or a workflow
-  that "usually pushes" never covers the next one. No standing push permission
-  exists.
-* **The same applies to remote mutation of any kind:** tags
-  (`git push --tags`), force-pushes (`--force-with-lease`), remote branch
-  deletion (`--delete`), and release branches/tags. The release workflow asks
-  before pushing too.
+`agents/AGENTS.md` (*Pushing*) owns the rule. Release pushes add one caveat of
+their own; see `gitlab.md` (*Release Push*).
 
 #### Main Writability
 
@@ -80,8 +71,7 @@ Direct pushes to `main` are only possible on personal projects (`papanito/*`,
 `playground/*`) and on `wyssmann/infrastructure/tf-gitlab` (`tf-scm`). Every
 other `wyssmann/*` project protects `main`: work lands through a
 `papanito/<topic>` branch and a merge request. Merges are fast-forward only
-(GitLab `merge_method = ff`, GitHub rebase-only). See `agents/AGENTS.md` →
-*Repository Push Policy*.
+(GitLab `merge_method = ff`, GitHub rebase-only).
 
 #### Commit Message Style (always apply)
 
