@@ -23,10 +23,6 @@ skills; this file only routes to them.
 
 No row fits: answer as a generalist.
 
-Repository creation and settings are in
-`skills/gitlab-repo-management/SKILL.md`, which `gitlab-management` hands off
-to.
-
 <!-- CODEGRAPH_START -->
 ## CodeGraph
 

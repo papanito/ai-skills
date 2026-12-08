@@ -15,7 +15,6 @@ local:
     - name: commit-management
     - name: mr-management
     - name: gitlab-management
-    - name: gitlab-repo-management
     - name: markdown-docs
     - name: coding-standards
     - name: expert-in-swiss-laws

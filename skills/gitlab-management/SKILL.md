@@ -61,10 +61,62 @@ for GitLab and `gh` for GitHub. Never assume the host.
 
 ## Repositories
 
-- **Never create, rename or reconfigure a repository with `glab`, the API or the
-  UI.** Repositories are managed with Terraform in
-  `wyssmann/infrastructure/tf-gitlab`: a `repos_*.tf` change, pushed to a branch,
-  applied by Terraform Cloud on merge. Confirm the result from the Cloud run,
-  never by mutating something with the CLI.
-- Repository defaults, the creation interview and the ACL presets are owned by
-  `skill://gitlab-repo-management`. Load it before touching `repos_*.tf`.
+**Never create, rename or reconfigure a repository with `glab`.** Not
+`glab repo create`, not the API, not the UI, and not as a verification step
+either — confirm the result from Terraform. Repositories are managed with
+Terraform in `wyssmann/infrastructure/tf-gitlab` (`tf-scm`), connected to
+Terraform Cloud: there is no manual `plan` or `apply`. A change is a
+`repos_*.tf` commit, pushed to a branch and applied on merge to `main`.
+
+### Defaults
+
+- **Topics / labels:** pick a small set of relevant topics (or project labels).
+  Do not leave a new repo without discoverability metadata, and do not invent
+  unrelated tags.
+- **Primary repository:** GitLab is always primary; GitHub is the mirror.
+- **GitHub mirrors:** a Wyssmann mirror lives under the GitHub `wyssmann`
+  organization — `github = { org = "wyssmann" }`. Never set
+  `primary_repo = true` unless the user explicitly makes GitHub primary.
+- **No GitLab pull mirror:** for a GitLab-primary repo set
+  `gitlab = { group_name = "…", pull_mirror = false }`. The `true` default is
+  legacy; a new repo opts out so GitLab is never a mirror of GitHub.
+- **Access:** ask for the ACL preset (`public-build`, `public-minimal`,
+  `private-build`, …) before writing the entry.
+
+### Workflow
+
+When asked to create a repo, change its settings or add a branch rule:
+
+1. **Edit the `repos_*.tf` file** that owns the repo, using the GitLab provider
+   from the Registry. Hand off to `skill://terraform-platform-engineer` for HCL
+   standards.
+2. **Commit to the branch you are on** — no new branch or worktree unless the
+   user asks (`skill://commit-management`).
+3. **Push only when the user asks.** The change applies on merge to `main`, and
+   one push covers that push alone.
+4. **Never `terraform import` or `terraform apply` manually** unless explicitly
+   asked. If a resource exists in GitLab but not in Terraform, surface the drift
+   and ask before touching either side.
+
+### Explicit request: worktree + MR
+
+1. **Create a worktree** in `tf-scm`.
+2. **Edit the `repos_*.tf` file** as above.
+3. **Commit and push the branch** — the MR request covers that push, not a later
+   one.
+4. **Create the MR** with `glab mr create`, following `skill://mr-management`:
+   `papanito` as assignee and reviewer, labels from the project's own set, and a
+   title in the commit-message format.
+5. **Then stop.** Report the MR URL; merging is the user's action.
+
+### Creation interview (mandatory)
+
+Before creating a repo, ask:
+
+- **Personal or group?** Personal repos use the `papanito` prefix; group repos go
+  under a named GitLab group.
+- **ACL configuration?** Access levels differ per repo (public, internal,
+  private, shared with named groups). Ask which preset to apply.
+- **Mirror to GitHub?** If yes, add `github = { org = "wyssmann" }` and keep
+  GitLab primary, so the mirror is created in the GitHub `wyssmann`
+  organization.
