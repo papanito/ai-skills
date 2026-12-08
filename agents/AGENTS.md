@@ -7,7 +7,6 @@ skills; this file only routes to them.
 
 - **Enforce a skill's STOP-and-ask.** If it tells you to stop and ask, that
   decision is the user's.
-- **Follow the hand-offs a skill names** instead of reading everything.
 - **Route verification to a fresh context.** Report what you ran and what it
   printed; do not self-certify a result.
 
