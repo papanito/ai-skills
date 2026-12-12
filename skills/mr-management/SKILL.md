@@ -14,6 +14,10 @@ work. The work is complete when the commit sits on its branch.
   its branch, not that an MR exists.
 - **Assign `papanito` and request `papanito` as reviewer** at creation, for
   every MR. That part needs no confirmation.
+- **An MR created from an issue inherits that issue's labels** — all of them
+  except the factory workflow labels (`factory`, `factory::*`), which describe
+  the issue's phase, not the change. Its assignee is the issue's assignee
+  (`papanito` by default), so the MR answers to the same person the issue does.
 - **Never open a PR/MR on a release branch to "make the release visible"** — a
   release ends at the pushed tag, the published release and, only if asked, the
   MR.
@@ -29,7 +33,9 @@ work. The work is complete when the commit sits on its branch.
 - **Release MRs carry a release label.** An MR created by `/do-release-gitlab`
   carries `maintenance::release`, or `release` where that is the project's label
   (create `release` once if neither exists). Other MRs use their normal type
-  label — never a release label just because the change is a commit.
+  label — never a release label just because the change is a commit. A release
+  MR that closes issues also carries those issues' labels, minus `factory` and
+  `factory::*`.
 
 ## Size
 
