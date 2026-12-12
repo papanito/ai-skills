@@ -113,6 +113,17 @@ Reference the issue in every related commit: `Relates to #<id>` on the final bod
 line, after the `Co-Authored-By` trailer. Follow the host workflow — see
 `skills/gitlab-management/SKILL.md` for GitLab issues.
 
+## Commit after every iteration
+
+- **A work iteration ends with a commit.** The moment a change is verified, or
+  a state is handed over, commit it — before reporting progress or completion.
+  Uncommitted work at the end of a turn is unfinished work.
+- **Do not batch iterations.** Each iteration lands its own commit instead of a
+  catch-up commit at the end of the session, so every diff stays reviewable and
+  independently revertable.
+- **Commit what was verified, not what was attempted.** A change that fails its
+  checks stays out of the commit; report it instead of committing it.
+
 ## Granularity and staging
 
 - **One logical change per commit.** Fix one thing, test, commit, repeat. This is
