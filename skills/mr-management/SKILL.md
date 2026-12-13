@@ -14,6 +14,13 @@ work. The work is complete when the commit sits on its branch.
   its branch, not that an MR exists.
 - **Assign `papanito` and request `papanito` as reviewer** at creation, for
   every MR. That part needs no confirmation.
+- **Verify what you created.** Read the MR back and check all three: labels,
+  assignee, reviewer. `glab mr view <iid>` prints them; the API is
+  `projects/<enc>/merge_requests/<iid>`. Any of the three empty is a defect, not
+  a nicety — an unlabelled, unassigned MR is never routed to anyone. Repair it
+  with `glab mr update <iid> --label … --assignee … --reviewer …` and read again
+  before handing over. "Assign at creation" in a skill does not survive a call
+  that quietly omitted the field.
 - **An MR created from an issue inherits that issue's labels** — all of them
   except the factory workflow labels (`factory`, `factory::*`), which describe
   the issue's phase, not the change. Its assignee is the issue's assignee
