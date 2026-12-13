@@ -1,6 +1,6 @@
 ---
 name: gitlab-management
-description: GitLab work beyond merge requests — issues and their assignment, CI jobs and runner tags, releases and their pushes, and repository creation through Terraform only.
+description: GitLab work beyond merge requests — issues and their assignment, comments that render, CI jobs and runner tags, releases and their pushes, and repository creation through Terraform only.
 ---
 
 # GitLab Management
@@ -25,6 +25,48 @@ for GitLab and `gh` for GitHub. Never assume the host.
   `glab issue note <id> --message "/spend 30m"`.
 - One concern per issue. Two defects in one issue means one of them is never
   fixed.
+
+## Writing a comment
+
+- **Compose the body in a single-quoted heredoc and send it as one field.** That
+  is the only shape that survives: the heredoc expands nothing, so backticks,
+  `$` and quotes stay as written, and the field carries real newlines.
+
+  ```bash
+  body=$(cat <<'EOF'
+  **Built on `factory/5`** — https://gitlab.com/…/merge_requests/8
+
+  Pipeline `3192228721` (build, test) passed.
+
+  **Checks**
+
+  - `npm ci`
+  - `npm test` — 115 tests
+
+  **Assumptions**
+
+  - the release is not cut here: the version stays 1.1.0
+  EOF
+  )
+
+  glab issue note 5 --message "$body"
+  ```
+
+  Through the API it is `--data-urlencode "body=$body"`, never a quoted or
+  `\n`-escaped body: GitLab stores what you send, so a JSON-encoded string
+  arrives as a leading `"` and literal `\n`, and the issue shows one unreadable
+  line instead of a formatted comment.
+- **Read it back** before moving on — `glab api
+  "projects/<enc>/issues/<id>/notes?per_page=1" | jq -r '.[0].body' | head -5`.
+  A leading quote or a literal `\n` means delete the note and post it again.
+- **Structure beats a paragraph.** Lead with one bold line saying what the
+  comment is (the verdict, the hand-over, the build stopped), then one section
+  per axis — checks, assumptions, what failed — a blank line between them, and
+  **one item per list line**. A `;`-separated run-on forces the reader to read
+  everything to find the one item that concerns them.
+- **Bold section labels, not `##` headings**, so the comment does not compete
+  with the issue title. Reach for `##` only in a long report whose sections would
+  otherwise blur together.
 
 ## CI pipelines
 
