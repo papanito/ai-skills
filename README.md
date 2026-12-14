@@ -12,26 +12,26 @@ To decouple agent and skill definitions from specific coding tool configurations
 ai-skills/
 ├── agents/
 │   └── AGENTS.md                              # Systemwide traffic-controller file
+├── commands/
+│   └── *.md                                   # Slash commands: /create-issue, /do-release-gitlab, /factory-*, /investigate-issue, /write-spec
+├── hooks/
+│   ├── guard-malicious.json                   # Hook definition: before-shell, decides allow/block
+│   └── guard-malicious/
+│       └── guard.sh                           # Refuses rm -rf /, fork bombs, disk writes, curl | sh
 ├── skills/
-│   ├── expert-in-swiss-laws/
+│   ├── coding-standards/
 │   │   └── SKILL.md
-│   ├── lazyvim-expert/
+│   ├── commit-management/
 │   │   └── SKILL.md
-│   ├── loop-orchestration-engineer/
-│   │   └── SKILL.md
-│   ├── nixos-linux-specialist/
-│   │   └── SKILL.md
-│   ├── packer-imaging-expert/
-│   │   └── SKILL.md
-│   ├── spec-driven-initiation-engineer/
-│   │   └── SKILL.md
+│   ├── ...
 │   └── terraform-platform-engineer/
 │       └── SKILL.md
 ├── standards/
 │   └── directory-hierarchy.md                 # Where a forge or group lives under ~/Projects
-├── catalog.yml                               # Catalog: local items, resources, plugins, profiles
-├── projects.yml                              # Project-scope actions for `acman project`
+├── catalog.yml                                # Catalog: local items, resources, plugins, profiles
+├── projects.yml                               # Project-scope actions for `acman project`
 ├── rewrite_scopes.py                          # Normalise `type(scope):` -> `type[scope]:` in history
+├── .commitlintrc.js                           # Commit message rules (`type[scope]: subject`)
 ├── .markdownlint-cli2.jsonc                   # Markdown linting config (MD013 disabled)
 ├── .pre-commit-config.yaml                    # Pre-commit hooks (commitlint, trailing whitespace, etc.)
 └── README.md
