@@ -79,18 +79,25 @@ Ask, in this order, skipping what is known:
    native picker), and the build under test (staging, production, local).
 4. **How would someone else reproduce it — or decide it is done?** Steps for a
    defect; acceptance conditions for a change.
-5. **Who is affected, and how badly?** Blocks a release / workaround exists /
+5. **Who is affected, and how badly?** Blocks a release / degrades the work /
    cosmetic. This decides severity, not the reporter's wording.
-6. **Type and area.** Which label family fits; for a feature, which area
+6. **Workaround and scope (defect).** How can the job still be done? Where else
+   does it reproduce — other environment, configuration or version — and what
+   was checked and is clean? If it reproduces nowhere, only a preventive action
+   can be validated later.
+7. **Environment details (defect).** Version, OS/architecture, dataset (empty or
+   a customer copy), timezone, locale; plugins or drivers; device models with
+   firmware where hardware is attached.
+8. **Type and area.** Which label family fits; for a feature, which area
    (`feature::orders`, `feature::payment`, …).
-7. **Relations.** Existing issues, MRs, ADRs or specs this depends on.
-8. **Decision needed?** If the fix is a product/design call, name the authority
-   and record the question in the issue instead of deciding it here.
-9. **Confidential?** Customer data, security, legal or an unreleased incident.
+9. **Relations.** Existing issues, MRs, ADRs or specs this depends on.
+10. **Decision needed?** If the fix is a product/design call, name the authority
+    and record the question in the issue instead of deciding it here.
+11. **Confidential?** Customer data, security, legal or an unreleased incident.
 
 **Stop when all are true:** the claim is falsifiable or the outcome decidable; a
 second person could reproduce or accept it; the kind and labels are decided;
-it is one concern.
+the workaround and the scope are recorded; it is one concern.
 
 If the answers do not converge, or contradict each other, say so and offer two
 or three candidate statements to choose from rather than guessing.
@@ -125,7 +132,8 @@ with labels read from `gh label list`.
 
 ```markdown
 ## What happens
-<the actual behaviour, and what was expected instead>
+<the actual behaviour, and what was expected instead; the error text is copied
+ here, so it stays searchable>
 
 ## Where
 <surface/route, role, viewport/input, build or version>
@@ -134,16 +142,50 @@ with labels read from `gh label list`.
 1. <step>
 2. <step>
 
+## Scope (defect)
+- Also reproduces: <environment, configuration or version>
+- Not affected: <what was checked and is clean>
+- Worst consequence: <what this makes possible if it is not fixed>
+
+## Workaround
+<how the job can still be done, or "none known">
+
+## Environment (defect)
+<version, OS/architecture, dataset, timezone, locale; plugins or drivers;
+ devices with firmware where hardware is attached>
+
 ## Outcome / acceptance (change)
 - <what is true when this is done>
 
 ## Impact
-<who is affected, how badly, workaround if any>
+<who is affected, and how badly>
 
 ## Notes
 <related issues/MRs/ADRs; the decision needed, if any; suggested direction —
  explicitly not a commitment>
 ```
+
+## DEFECT DOSSIER
+
+A defect report is read later, by someone without this conversation, and often
+by someone without the reporter's environment. Keep it usable:
+
+- **The error text goes in the body.** A screenshot supplements it; it never
+  replaces it, because an image cannot be searched.
+- **Reduce to the shortest reproduction** a developer can run without the
+  reporter's environment, dataset or the test case that found it.
+- **One example is not a report.** Say where else the defect occurs, where it
+  was checked and does not, what could not be checked, and whether older
+  versions were affected.
+- **Attachments are additions** — logs, the data that reproduces it, a short
+  video when words are not enough. Name them as unique references and explain
+  them in the body.
+- **Not reproduced is a finding.** Write what was tried and say that only a
+  preventive action can be validated, not the fix.
+- **The summary outlives the tracker.** It may end up in release notes or a
+  regulatory submission: describe the defect without implying a critical
+  failure that is not there. Prefer the team's glossary term ("performance
+  issue") over a loaded one ("delay") when nothing was delayed.
 
 ## LABELS
 
@@ -165,6 +207,11 @@ with labels read from `gh label list`.
 - Copying labels from another repository because they "look right".
 - Opening a duplicate of an issue that the duplicate search just found.
 - Filing two defects as one issue, or one defect split across three.
+- A screenshot as the only record of the error message.
+- Reproduction steps that need the reporter's environment, dataset or test case.
+- Reporting a single failure without checking where else it holds.
+- A summary that reads as a critical failure when the behaviour is merely slow.
+- Attaching logs or customer data without saying what they contain.
 - Adding a milestone or due date nobody asked for, or creating an issue that is
   not assigned to `papanito`.
 - Closing, relabelling or "resolving" an issue in the same breath as creating it.
