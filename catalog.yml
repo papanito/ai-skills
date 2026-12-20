@@ -60,6 +60,8 @@ local:
       tags: [security-engineer, linux]
     - name: linux-supply-chain-safety
       tags: [security-engineer, linux]
+    - name: linux-dns-leak-testing
+      tags: [security-engineer, linux]
     - name: linux-oom-killer-protection
       tags: [developer, linux]
     # Docker Compose v2 stack hygiene distilled from the tecmint guide.
@@ -145,50 +147,11 @@ resources:
   - name: mattpocock-skills
     source: https://github.com/mattpocock/skills.git
     enabled: true
-    npx-package: "mattpocock/skills"
-    # Skills live under a category directory, so the selection is path-qualified:
-    # a bare "grill-me" only matches skills/<name>. /grill-me is a thin trigger
-    # that delegates to the "grilling" method skill. The whole bundle is listed
-    # so acman pools and symlinks every skill, not just the ones already linked.
-    skills:
-      - engineering/ask-matt
-      - engineering/code-review
-      - engineering/codebase-design
-      - engineering/diagnosing-bugs
-      - engineering/domain-modeling
-      - engineering/grill-with-docs
-      - engineering/implement
-      - engineering/implement-spec
-      - engineering/improve-codebase-architecture
-      - engineering/pr
-      - engineering/prototype
-      - engineering/research
-      - engineering/retro
-      - engineering/setup-matt-pocock-skills
-      - engineering/tdd
-      - engineering/to-tickets
-      - engineering/triage
-      - engineering/wayfinder
-      - engineering/wizard
-      - in-progress/chief-of-staff
-      - in-progress/claude-handoff
-      - in-progress/loop-me
-      - in-progress/setup-ts-deep-modules
-      - in-progress/software-factory
-      - in-progress/writing-beats
-      - in-progress/writing-fragments
-      - in-progress/writing-shape
-      - misc/git-guardrails-claude-code
-      - misc/migrate-to-shoehorn
-      - misc/scaffold-exercises
-      - misc/setup-pre-commit
-      - productivity/grill-me
-      - productivity/grilling
-      - productivity/handoff
-      - productivity/teach
-      - productivity/to-questionnaire
-      - productivity/wait-what
-      - productivity/writing-for-agents
+    # Install the bundle's whole skills/ tree. Upstream moves skills between
+    # category directories and renames them, so a path-qualified skills: list
+    # aborts the entire install whenever that happens ("skill ... not found in
+    # the checkout"). all: true is acman's consent switch for "every skill".
+    all: true
   - name: superpowers
     source: https://github.com/obra/superpowers.git
     enabled: true
