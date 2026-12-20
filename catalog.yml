@@ -62,8 +62,6 @@ local:
       tags: [security-engineer, linux]
     - name: linux-dns-leak-testing
       tags: [security-engineer, linux]
-    - name: linux-dns-leak-testing
-      tags: [security-engineer, linux]
     - name: linux-oom-killer-protection
       tags: [developer, linux]
     # Docker Compose v2 stack hygiene distilled from the tecmint guide.
@@ -149,11 +147,11 @@ resources:
   - name: mattpocock-skills
     source: https://github.com/mattpocock/skills.git
     enabled: true
-    # Install the bundle's whole skills/ tree. Upstream moves skills between
-    # category directories and renames them, so a path-qualified skills: list
-    # aborts the entire install whenever that happens ("skill ... not found in
-    # the checkout"). all: true is acman's consent switch for "every skill".
-    all: true
+    npx-package: "mattpocock/skills"
+    # Installed through the skills CLI, which takes the whole bundle. Upstream
+    # moves and renames skills between category directories, so a
+    # path-qualified skills: list made every install abort with "skill ... not
+    # found in the checkout".
   - name: superpowers
     source: https://github.com/obra/superpowers.git
     enabled: true
