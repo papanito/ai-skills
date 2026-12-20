@@ -62,6 +62,8 @@ local:
       tags: [security-engineer, linux]
     - name: linux-dns-leak-testing
       tags: [security-engineer, linux]
+    - name: linux-dns-leak-testing
+      tags: [security-engineer, linux]
     - name: linux-oom-killer-protection
       tags: [developer, linux]
     # Docker Compose v2 stack hygiene distilled from the tecmint guide.
