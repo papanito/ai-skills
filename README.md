@@ -297,3 +297,9 @@ Setup needed before the report job can hand off:
 - `papanito/ai-skills` bound as a served factory project with `.factory.json`,
   the `factory`, `route::fast` and `factory::*` labels, the factory bot as
   Developer and the issue webhook.
+
+## AI Policy
+
+This project uses substantial AI assistance. Most commits disclose this with a
+`Co-Authored-By` trailer. This project does not hide that fact. This project
+does not treat AI assistance as a lesser way to write software.
