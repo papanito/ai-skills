@@ -17,7 +17,7 @@ audit:skills:
       when: never
     - when: on_success
   script:
-    - node --test scripts/skills-audit-issue.test.mjs
+    - node --test scripts/*.test.mjs
     - npx --yes skill-check@1.2.0 check . --no-security-scan --format text
     - npx --yes @evilstar2025/skill-doctor@0.7.1 check --scope project --fail-on high --budget-tokens 3500
   timeout: 15m
@@ -31,3 +31,15 @@ audit:skills:report:
   script:
     - node scripts/skills-audit-issue.mjs
   timeout: 15m
+
+audit:skills:content:
+  stage: verify
+  image: node:22-bookworm
+  tags: [homelab]
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+  variables:
+    OLLAMA_MODEL: "glm-5.4"
+  script:
+    - node scripts/skills-content-review.mjs
+  timeout: 30m
