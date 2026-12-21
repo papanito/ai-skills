@@ -277,3 +277,23 @@ cycles fail validation.
 This repository is the catalog, not a machine profile. Point acman at it
 with `acman init --repo ...`, set a default `profile: developer`, and run
 `acman sync` to update.
+
+## Skills audit CI
+
+`.gitlab-ci.yml` audits only the repository skills in `skills/*/SKILL.md`:
+
+- `audit:skills` runs on pushes and merge requests and fails on `skill-check`
+  errors, high-severity `skill-doctor` findings, conflicts or startup context
+  over 3,500 tokens. It holds no write token.
+- `audit:skills:report` runs on the weekly pipeline schedule. When the audit
+  fails, it opens one fast-route factory issue with `route::fast` and `factory`
+  labels instead of creating duplicates.
+
+Setup needed before the report job can hand off:
+
+- masked CI variable `SKILLS_AUDIT_TOKEN` (project access token with `api`
+  scope, Developer role);
+- weekly pipeline schedule on `main`;
+- `papanito/ai-skills` bound as a served factory project with `.factory.json`,
+  the `factory`, `route::fast` and `factory::*` labels, the factory bot as
+  Developer and the issue webhook.
