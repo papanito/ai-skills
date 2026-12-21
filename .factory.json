@@ -1,0 +1,9 @@
+{
+  "install": "true",
+  "checks": {
+    "lint": "npx --yes skill-check@1.2.0 check . --no-security-scan --format text",
+    "typecheck": "true",
+    "test": "node --test scripts/skills-audit-issue.test.mjs && npx --yes @evilstar2025/skill-doctor@0.7.1 check --scope project --fail-on high --budget-tokens 3500",
+    "build": "true"
+  }
+}
