@@ -11,6 +11,7 @@ workflow:
 audit:skills:
   stage: verify
   image: node:22-bookworm
+  tags: [homelab]
   rules:
     - if: $CI_PIPELINE_SOURCE == "schedule"
       when: never
@@ -24,6 +25,7 @@ audit:skills:
 audit:skills:report:
   stage: verify
   image: node:22-bookworm
+  tags: [homelab]
   rules:
     - if: $CI_PIPELINE_SOURCE == "schedule"
   script:
