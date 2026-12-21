@@ -280,7 +280,8 @@ with `acman init --repo ...`, set a default `profile: developer`, and run
 
 ## Skills audit CI
 
-`.gitlab-ci.yml` audits only the repository skills in `skills/*/SKILL.md`:
+`.gitlab-ci.yml` audits only the repository skills in `skills/*/SKILL.md` on
+the `homelab` tagged runner using the `node:22-bookworm` image:
 
 - `audit:skills` runs on pushes and merge requests and fails on `skill-check`
   errors, high-severity `skill-doctor` findings, conflicts or startup context
