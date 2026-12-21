@@ -289,11 +289,18 @@ the `homelab` tagged runner using the `node:22-bookworm` image:
 - `audit:skills:report` runs on the weekly pipeline schedule. When the audit
   fails, it opens one fast-route factory issue with `route::fast` and `factory`
   labels instead of creating duplicates.
+- `audit:skills:content` runs on the weekly pipeline schedule, sends
+  `skills/*/SKILL.md` and the current mechanical findings to Ollama Cloud's
+  OpenAI-compatible API, and opens one unlabelled report issue only when it
+  finds content issues. It never fails the push/MR gate and adds no factory
+  labels. Set `OLLAMA_MODEL` to override the default `glm-5.4`.
 
-Setup needed before the report job can hand off:
+Setup needed before the report jobs can hand off:
 
 - masked CI variable `SKILLS_AUDIT_TOKEN` (project access token with `api`
   scope, Developer role);
+- masked, protected `OLLAMA_API_KEY` with a dedicated Ollama Cloud key for
+  `audit:skills:content`;
 - weekly pipeline schedule on `main`;
 - `papanito/ai-skills` bound as a served factory project with `.factory.json`,
   the `factory`, `route::fast` and `factory::*` labels, the factory bot as
