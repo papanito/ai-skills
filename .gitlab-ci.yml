@@ -1,0 +1,31 @@
+stages: [verify]
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+      when: never
+    - if: $CI_COMMIT_BRANCH
+
+audit:skills:
+  stage: verify
+  image: node:22-bookworm
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+      when: never
+    - when: on_success
+  script:
+    - node --test scripts/skills-audit-issue.test.mjs
+    - npx --yes skill-check@1.2.0 check . --no-security-scan --format text
+    - npx --yes @evilstar2025/skill-doctor@0.7.1 check --scope project --fail-on high --budget-tokens 3500
+  timeout: 15m
+
+audit:skills:report:
+  stage: verify
+  image: node:22-bookworm
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+  script:
+    - node scripts/skills-audit-issue.mjs
+  timeout: 15m

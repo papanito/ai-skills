@@ -1,0 +1,9 @@
+{
+  "roots": ["."],
+  "include": ["skills/*/SKILL.md"],
+  "exclude": ["**/node_modules/**", "**/.git/**"],
+  "rules": {
+    "description.use_when_phrase": "off",
+    "frontmatter.name_matches_directory": "warn"
+  }
+}
