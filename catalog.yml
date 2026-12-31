@@ -227,6 +227,7 @@ resources:
     # from elsewhere, e.g. dotbins) and prove the entrypoint actually runs.
     check: "uv tool list 2>/dev/null | grep -q '^specify-cli ' && specify --version >/dev/null"
     update: "uv tool install --force specify-cli --from git+https://github.com/github/spec-kit.git@v1.4.5"
+    remove: "uv tool uninstall specify-cli"
   - name: impeccable
     source: https://github.com/pbakaus/impeccable
     enabled: false
