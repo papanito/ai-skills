@@ -196,7 +196,6 @@ resources:
     enabled: true
     command: "npx @colbymchenry/codegraph install --yes --no-permissions"
     check: "codegraph --version"
-    update: "npx @colbymchenry/codegraph install --yes --no-permissions"
   - name: agentic-awesome-skills
     source: https://github.com/sickn33/agentic-awesome-skills.git
     enabled: false
@@ -232,13 +231,12 @@ resources:
     npx-package: "alibaba/open-code-review"
     skills: [open-code-review, open-code-review-delegate]
   # The ocr CLI itself (the skill above only teaches agents how to call it).
-  # Pinned to an exact npm version; bump command and update together.
+  # Pinned to an exact npm version; bump command to upgrade.
   - name: open-code-review-cli
     source: https://github.com/alibaba/open-code-review
     enabled: true
     command: "npm install -g @alibaba-group/open-code-review@1.13.13"
     check: "ocr --version"
-    update: "npm install -g @alibaba-group/open-code-review@1.13.13"
 
   # Skill packs discovered in the GitHub "AI" star list. All disabled: enable
   # one only after reviewing its skills, several ship hundreds.
