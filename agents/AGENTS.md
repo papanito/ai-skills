@@ -17,6 +17,7 @@ skills; this file only routes to them.
 | Issue, pipeline, runner, release, repository | `gitlab-management` |
 | Markdown and documentation files | `markdown-docs` |
 | Where a change belongs, security, comments, AI disclosure | `coding-standards` |
+| Writing, reviewing or refactoring code: assumptions, simplicity, scope, verifiable goals | `karpathy-guidelines` |
 | Repository layout and worktree configuration | `git-worktree-management` |
 | Frontend application layout | `frontend-design-templates` |
 | `@wyssmann/design-system` work | `design-system-package` |

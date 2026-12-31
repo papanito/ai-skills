@@ -23,6 +23,8 @@ ai-skills/
 │   │   └── SKILL.md
 │   ├── commit-management/
 │   │   └── SKILL.md
+│   ├── karpathy-guidelines/
+│   │   └── SKILL.md
 │   ├── ...
 │   └── terraform-platform-engineer/
 │       └── SKILL.md
@@ -109,6 +111,16 @@ skills/
 Discovery is **non-recursive** — one skill per directory, directly under `skills/`. Sibling files inside a skill directory are addressable as `skill://<name>/path/to/file.md`.
 
 > **Reference:** [omp skills docs](https://omp.sh/docs/skills)
+
+### Coding guidelines source
+
+`skills/karpathy-guidelines/SKILL.md` adapts the MIT-licensed
+[multica-ai/andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills)
+skill, derived from
+[Andrej Karpathy's observations on LLM coding pitfalls](https://x.com/karpathy/status/2015883857489522876).
+`agents/AGENTS.md` routes code-writing and review work to it; the skill
+cross-references the local `coding-standards`, `ask-user`, planning and
+verification skills instead of duplicating their rules.
 
 ## Task Agents — Per-Domain Model Assignment
 

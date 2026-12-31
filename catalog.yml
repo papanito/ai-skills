@@ -17,6 +17,9 @@ local:
     - name: gitlab-management
     - name: markdown-docs
     - name: coding-standards
+    # Behavioral guardrails derived from Andrej Karpathy's observations:
+    # https://github.com/multica-ai/andrej-karpathy-skills (MIT).
+    - name: karpathy-guidelines
     - name: expert-in-swiss-laws
       tags: [legal]
     - name: lazyvim-expert
