@@ -217,17 +217,6 @@ resources:
     command: "uv tool install graphifyy && graphify install --platform agents"
     check: "graphify --version"
     update: "uv tool install graphifyy && graphify install --platform agents"
-  - name: spec-kit
-    source: https://github.com/github/spec-kit.git
-    enabled: true
-    # v1.4.5 is the latest CLI tag. Pin it so the init/integration commands and
-    # the files they generate are reproducible; bump command and update together.
-    command: "uv tool install --force specify-cli --from git+https://github.com/github/spec-kit.git@v1.4.5"
-    # Verify the uv-managed install specifically (a `specify` on PATH could come
-    # from elsewhere, e.g. dotbins) and prove the entrypoint actually runs.
-    check: "uv tool list 2>/dev/null | grep -q '^specify-cli ' && specify --version >/dev/null"
-    update: "uv tool install --force specify-cli --from git+https://github.com/github/spec-kit.git@v1.4.5"
-    remove: "uv tool uninstall specify-cli"
   - name: impeccable
     source: https://github.com/pbakaus/impeccable
     enabled: false
