@@ -1,6 +1,6 @@
 ---
 name: nixos-hardening
-description: "Harden NixOS declaratively: LUKS and impermanence, replacing sudo and setuid binaries with run0, hardened kernel, sysctl and boot parameters, systemd service sandboxing, SSH, USBGuard, auditd, NTS time, and encrypted secrets. Use when reviewing or tightening the security posture of a NixOS configuration."
+description: "Harden NixOS: LUKS, impermanence, run0 over sudo and setuid, hardened kernel, sysctl, SSH, USBGuard, auditd, NTS, encrypted secrets. Use when tightening the security posture of a NixOS configuration."
 ---
 
 # NixOS Hardening

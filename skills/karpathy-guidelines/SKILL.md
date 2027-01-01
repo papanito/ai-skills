@@ -1,6 +1,6 @@
 ---
 name: karpathy-guidelines
-description: Behavioral guardrails for code work — surface assumptions, keep changes simple and surgical, and define verifiable success criteria before writing code. Use when writing, reviewing, or refactoring code.
+description: Guardrails for code work — surface assumptions, stay simple and surgical, define verifiable goals before writing code. Use when writing, reviewing or refactoring code.
 license: MIT
 ---
 
