@@ -342,3 +342,27 @@ profiles:
   security-engineer:
     description: Security review, code analysis and enterprise administration.
     tags: [security-engineer]
+
+# Skill scan gate: every catalog skill is scanned (Cisco static, threshold
+# high) before install. Digest-bound entries accept the four external skills
+# whose own content legitimately matches static command-execution rules; a
+# content change withdraws acceptance.
+scan-policy:
+  required: true
+  threshold: high
+  allowlist:
+    - skill: brainstorming
+      rule: COMMAND_INJECTION_JS_CHILD_PROCESS
+      digest: sha256:5dbb87028b26ed41c6d689a3660ba8e402181e0c85764b47fdb8c4d63fc26fe4
+    - skill: writing-skills
+      rule: COMMAND_INJECTION_JS_CHILD_PROCESS
+      digest: sha256:1c0420579c80979f49fe0d8663c79a0d2c9bb8063e493a87992d8e586f603d05
+    - skill: security-audit
+      rule: COMMAND_INJECTION_JS_CHILD_PROCESS
+      digest: sha256:fea2c0779d3fa790eb943ee4515247aabd70de1ed1934d231ef210bddb0e4b8e
+    - skill: security-audit
+      rule: COMMAND_INJECTION_EVAL
+      digest: sha256:fea2c0779d3fa790eb943ee4515247aabd70de1ed1934d231ef210bddb0e4b8e
+    - skill: implement
+      rule: ACTIVE_REMOTE_ACQUIRE_EXECUTE
+      digest: sha256:5f4f235b47889fb9967ce38915e85ce0d7fe91234830872eab4429b2f428a311
