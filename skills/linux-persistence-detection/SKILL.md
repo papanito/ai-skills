@@ -56,7 +56,7 @@ atq
 ls -la /var/spool/cron /var/spool/cron/crontabs 2>/dev/null
 ```
 
-Look for: entries owned by service accounts that never schedule work, commands fetched over the network (`curl ... | sh`), encoded payloads, writes into `/tmp` or `/dev/shm`, and entries with mtimes newer than the last approved change.
+Look for: entries owned by service accounts that never schedule work, commands fetched over the network and piped into a shell, encoded payloads, writes into `/tmp` or `/dev/shm`, and entries with mtimes newer than the last approved change.
 
 ### 3. Check other autostart paths
 

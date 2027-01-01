@@ -46,11 +46,13 @@ Match the level to sensitivity and destination. Internal reuse may need Purge; a
 ### 2. Spinning HDD — overwrite (Clear)
 
 ```sh
+# Verify TARGET against lsblk before continuing
+TARGET=/dev/sdX
 # Single pass of zeros; more passes do not reach inaccessible sectors
-sudo dd if=/dev/zero of=/dev/sdX bs=4M status=progress conv=fsync
+sudo dd if=/dev/zero of="$TARGET" bs=4M status=progress conv=fsync
 
 # Alternative: one random pass plus a zero pass
-sudo shred -n 1 -z -v /dev/sdX
+sudo shred -n 1 -z -v "$TARGET"
 ```
 
 `dd` normally ends with "No space left on device" because `/dev/zero` is infinite. That message alone is **not** proof of completion: check bytes written against the device's user-accessible size and investigate any earlier I/O error.
@@ -93,8 +95,8 @@ If a drive cannot complete Clear or Purge, do not return it to service and do no
 
 ```sh
 # Spot-check that no readable filesystem signature remains
-sudo blkid /dev/sdX
-sudo dd if=/dev/sdX bs=1M count=64 status=none | hexdump -C | head
+sudo blkid "$TARGET"
+sudo dd if="$TARGET" bs=1M count=64 status=none | hexdump -C | head
 
 # NVMe erase progress
 sudo nvme sanitize-log /dev/nvmeX

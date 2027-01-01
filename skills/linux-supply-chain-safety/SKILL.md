@@ -73,16 +73,16 @@ gpg --verify release.tar.gz.sig release.tar.gz
 ### 4. Avoid executing installers blind
 
 ```sh
-# Prefer this
+# Prefer this: fetch, verify, then run the verified artifact
 curl -fLO https://example.org/tool-1.2.3.tar.gz
 sha256sum tool-1.2.3.tar.gz
 gpg --verify tool-1.2.3.tar.gz.sig
 
-# Not this
-curl -fsSL https://example.org/install.sh | sudo sh
+# Never run a fetched script unverified, and never pipe a network response
+# straight into a privileged shell.
 ```
 
-If an installer script is unavoidable, download it, read it, verify its origin, and run the smallest necessary step without `sudo` where possible. Never pipe a network response into a privileged shell.
+If an installer script is unavoidable, download it, read it, verify its origin, and run the smallest necessary step without `sudo` where possible.
 
 ### 5. Treat environment variables as an injection boundary
 
@@ -120,7 +120,7 @@ sudo sshd -T | grep -iE 'acceptenv|permituserenvironment'
 ## GUARDRAILS
 
 - Never `--recurse-submodules` an untrusted repository.
-- Never `curl | sudo sh`.
+- Never pipe a fetched script into a privileged shell.
 - Never verify a signature with a key fetched from the same unverified source.
 - Never pin to a tag when a commit/digest is available.
 - Never put secrets in `Environment=`, shell history, URLs, or build logs.
